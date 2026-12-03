@@ -24,8 +24,7 @@ export const CONTACT = {
 
   portfolio: 'https://www.behance.net/Abduulrahman',
 
-  // e.g. 'assets/Abdelrahman-Hassan-CV.pdf'
-  cv: '',
+  cv: 'assets/Abdelrhman_Hassan_Mahmoud_CV.pdf',
   cvLabel: 'Download CV'
 };
 
