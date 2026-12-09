@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { categories } from '../data/projects';
-import { projects } from '../data/projects';
+import { categories, projects } from '../content/catalog';
 import type { CategoryId } from '../data/types';
 import { useOs } from '../os/OsContext';
 import { categoryLabel, cx } from '../utils/format';

@@ -154,8 +154,8 @@ export const apps: AppMeta[] = [
     pinned: false,
     listed: true,
     desktop: false,
-    width: 640,
-    height: 560,
+    width: 720,
+    height: 680,
   },
   {
     id: 'recycle',

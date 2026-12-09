@@ -1,6 +1,3 @@
-export const RESUME_URL = '/resume/Abdelrhman_Hassan_Mahmoud_CV.pdf';
-export const RESUME_FILE = 'Abdelrhman_Hassan_Mahmoud_CV.pdf';
-
 export const profile = {
   displayName: 'Abdelrahman Hassan',
   shortName: 'Abdelrahman',
@@ -9,6 +6,8 @@ export const profile = {
   desktopSubtitle: 'Game Developer | XR Developer',
   siteRole: 'Communication and Computer Engineer · XR Developer',
   cvHeadline: 'Junior XR Game Developer',
+  /** Optional. Put a file in public/assets/profile/ and set the path, for example '/assets/profile/portrait.jpg'. */
+  photo: '',
   intro:
     'I am a Communication and Computer Engineer passionate about Game Development, Game Art, 3D Design, and interactive experiences. I work on creating games, digital environments, and VR experiences.',
   about:
@@ -19,57 +18,6 @@ export const profile = {
   status: 'Currently Serving',
   statusNote: 'Printed on the resume. The resume does not describe this status further.',
   interests: ['Game Development', 'Game Art', '3D Design', 'Interactive experiences'],
-  emails: [
-    {
-      label: 'Email',
-      value: 'abdalrahmanhassan13@gmail.com',
-      href: 'mailto:abdalrahmanhassan13@gmail.com',
-      source: 'Contact hub',
-    },
-    {
-      label: 'Email on resume',
-      value: 'abdelrahmanhassan11@gmail.com',
-      href: 'mailto:abdelrahmanhassan11@gmail.com',
-      source: 'Resume',
-    },
-  ],
-  phone: {
-    label: 'Phone',
-    value: '+20 155 339 6553',
-    href: 'tel:+201553396553',
-  },
-  whatsapp: {
-    label: 'WhatsApp',
-    value: '+20 155 339 6553',
-    href: 'https://wa.me/201553396553',
-  },
-  links: [
-    {
-      id: 'linkedin',
-      label: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/abdelrahman-hassan-23a932249',
-    },
-    {
-      id: 'github',
-      label: 'GitHub',
-      href: 'https://github.com/AbduulrahmanHassan',
-    },
-    {
-      id: 'behance',
-      label: 'Behance',
-      href: 'https://www.behance.net/Abduulrahman',
-    },
-    {
-      id: 'vimeo',
-      label: 'Vimeo',
-      href: 'https://vimeo.com/user261325393',
-    },
-    {
-      id: 'arcade',
-      label: 'Arcade portfolio',
-      href: 'https://portfolio-gules-rho-14.vercel.app',
-    },
-  ],
-} as const;
+};
 
 export const terminalUser = 'abdelrahman';

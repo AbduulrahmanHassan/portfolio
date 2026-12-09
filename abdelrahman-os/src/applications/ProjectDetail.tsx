@@ -1,20 +1,33 @@
 import { useState } from 'react';
 import { Lightbox, type GalleryImage } from '../components/Lightbox';
 import { MediaStage } from '../components/MediaStage';
-import { projectById } from '../data/projects';
+import { projectById } from '../content/catalog';
+import type { Project } from '../data/types';
 import { useWindowScope } from '../os/OsContext';
 import { categoryLabel, externalLink, formatDuration } from '../utils/format';
+
+function footageLine(project: Project): string | null {
+  const video = project.video;
+  if (!video) return null;
+  if (video.kind === 'file') return video.duration ? formatDuration(video.duration) : 'Video file';
+  const parts = [video.duration ? formatDuration(video.duration) : '', video.uploaded ? `uploaded ${video.uploaded}` : ''].filter(Boolean);
+  return parts.join(' · ') || 'Video';
+}
 
 export default function ProjectDetail() {
   const { projectId } = useWindowScope();
   const project = projectById(projectId);
-  const [openStill, setOpenStill] = useState(false);
+  const [openStill, setOpenStill] = useState<number | null>(null);
 
   if (!project) return <p className="app-error">This project is not in the archive.</p>;
 
-  const still: GalleryImage[] = project.thumbnail
-    ? [{ src: project.thumbnail, alt: `${project.name} showreel still`, caption: project.footage[0] || project.name }]
-    : [];
+  const still: GalleryImage[] = (project.screenshots.length ? project.screenshots : project.thumbnail ? [{ src: project.thumbnail, caption: project.footage[0] }] : []).map(
+    (shot) => ({
+      src: shot.src,
+      alt: shot.caption || `${project.name} still`,
+      caption: shot.caption || project.name,
+    }),
+  );
 
   return (
     <article className="detail app-scroll">
@@ -25,11 +38,7 @@ export default function ProjectDetail() {
           <div className="detail-poster">
             <p className="kicker">No still or video in the archive</p>
             <h3>{project.name}</h3>
-            <p>
-              {project.id === 'subject-null'
-                ? 'You are not escaping a facility; you are finding a way to let go.'
-                : project.summary}
-            </p>
+            <p>{project.quote || project.summary}</p>
           </div>
         )}
         <header className="detail-head">
@@ -47,31 +56,41 @@ export default function ProjectDetail() {
                 <dd>{project.period}</dd>
               </div>
             )}
-            {project.video && (
+            {footageLine(project) && (
               <div>
                 <dt>Footage</dt>
-                <dd>
-                  {formatDuration(project.video.duration)} · uploaded {project.video.uploaded}
-                </dd>
+                <dd>{footageLine(project)}</dd>
               </div>
             )}
-            <div>
-              <dt>Tools</dt>
-              <dd>{project.technologies.length ? project.technologies.join(', ') : 'Not stated'}</dd>
-            </div>
+            {project.status && (
+              <div>
+                <dt>Status</dt>
+                <dd>{project.status}</dd>
+              </div>
+            )}
+            {project.technologies.length > 0 && (
+              <div>
+                <dt>Tools</dt>
+                <dd>{project.technologies.join(', ')}</dd>
+              </div>
+            )}
           </dl>
         </header>
       </div>
-      <section>
-        <h3>Overview</h3>
-        {project.overview.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-      </section>
-      <section>
-        <h3>Role</h3>
-        <p>{project.role}</p>
-      </section>
+      {project.overview.length > 0 && (
+        <section>
+          <h3>Overview</h3>
+          {project.overview.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </section>
+      )}
+      {project.role && (
+        <section>
+          <h3>Role</h3>
+          <p>{project.role}</p>
+        </section>
+      )}
       {project.features.length > 0 && (
         <section>
           <h3>Features</h3>
@@ -88,11 +107,18 @@ export default function ProjectDetail() {
           {project.footage.map((note) => (
             <p key={note}>{note}</p>
           ))}
-          {project.thumbnail && (
-            <button type="button" className="detail-still" onClick={() => setOpenStill(true)}>
-              <img src={project.thumbnail} alt={`${project.name} showreel still`} />
-            </button>
-          )}
+          </section>
+      )}
+      {still.length > 0 && (
+        <section>
+          <h3>Stills</h3>
+          <div className="detail-shots">
+            {still.map((shot, index) => (
+              <button key={shot.src} type="button" className="detail-still" onClick={() => setOpenStill(index)}>
+                <img src={shot.src} alt={shot.alt} />
+              </button>
+            ))}
+          </div>
         </section>
       )}
       {project.development.length > 0 && (
@@ -123,8 +149,8 @@ export default function ProjectDetail() {
           </div>
         </section>
       )}
-      {openStill && (
-        <Lightbox images={still} index={0} onIndex={() => undefined} onClose={() => setOpenStill(false)} />
+      {openStill !== null && (
+        <Lightbox images={still} index={openStill} onIndex={setOpenStill} onClose={() => setOpenStill(null)} />
       )}
     </article>
   );

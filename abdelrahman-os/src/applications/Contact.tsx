@@ -1,4 +1,4 @@
-import { profile } from '../data/profile';
+import { profile, socials } from '../content/catalog';
 import { useOs } from '../os/OsContext';
 import { externalLink } from '../utils/format';
 
@@ -22,7 +22,7 @@ export default function Contact() {
         <p>{profile.intro}</p>
       </header>
       <ul>
-        {profile.emails.map((email) => (
+        {socials.emails.map((email) => (
           <li key={email.value}>
             <span>{email.label}</span>
             <a href={email.href}>{email.value}</a>
@@ -33,24 +33,24 @@ export default function Contact() {
           </li>
         ))}
         <li>
-          <span>{profile.phone.label}</span>
-          <a href={profile.phone.href}>{profile.phone.value}</a>
+          <span>{socials.phone.label}</span>
+          <a href={socials.phone.href}>{socials.phone.value}</a>
           <small>Phone</small>
-          <button type="button" onClick={() => copy(profile.phone.value)}>
+          <button type="button" onClick={() => copy(socials.phone.value)}>
             Copy
           </button>
         </li>
         <li>
-          <span>{profile.whatsapp.label}</span>
-          <a href={profile.whatsapp.href} {...externalLink}>
+          <span>{socials.whatsapp.label}</span>
+          <a href={socials.whatsapp.href} {...externalLink}>
             WhatsApp
           </a>
           <small>wa.me</small>
-          <button type="button" onClick={() => window.open(profile.whatsapp.href, '_blank', 'noopener,noreferrer')}>
+          <button type="button" onClick={() => window.open(socials.whatsapp.href, '_blank', 'noopener,noreferrer')}>
             Open
           </button>
         </li>
-        {profile.links.map((link) => (
+        {socials.links.map((link) => (
           <li key={link.id}>
             <span>{link.label}</span>
             <a href={link.href} {...externalLink}>

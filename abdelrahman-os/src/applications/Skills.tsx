@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { projectById } from '../data/projects';
+import { projectById } from '../content/catalog';
 import { skillGroups, skills } from '../data/skills';
 import { useOs } from '../os/OsContext';
 import { cx } from '../utils/format';

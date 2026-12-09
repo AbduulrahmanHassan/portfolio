@@ -1,8 +1,6 @@
 import { apps } from '../data/apps';
-import { experience } from '../data/experience';
 import { createArchive, type FsNode } from '../data/files';
-import { profile } from '../data/profile';
-import { projects } from '../data/projects';
+import { projects, socials, timeline } from '../content/catalog';
 import { skills } from '../data/skills';
 import type { AppId } from '../data/types';
 
@@ -100,7 +98,7 @@ export function searchPortfolio(query: string): SearchHit[] {
     }
   }
 
-  for (const item of experience) {
+  for (const item of timeline) {
     if (score(q, item.organization, `${item.title} ${item.summary} ${item.place}`)) {
       hits.push({
         id: `exp-${item.id}`,
@@ -112,7 +110,7 @@ export function searchPortfolio(query: string): SearchHit[] {
     }
   }
 
-  for (const email of profile.emails) {
+  for (const email of socials.emails) {
     if (score(q, email.value, email.label)) {
       hits.push({
         id: `mail-${email.value}`,

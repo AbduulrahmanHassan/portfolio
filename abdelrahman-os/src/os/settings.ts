@@ -1,10 +1,22 @@
-import type { Settings } from '../data/types';
+import { portfolioConfig } from '../data/portfolio.config';
+import { wallpapers } from '../data/wallpapers';
+import type { Settings, WallpaperFit } from '../data/types';
 
 export const SETTINGS_KEY = 'aos-settings-v1';
 export const BOOT_KEY = 'aos-booted';
 
+const FITS = new Set<WallpaperFit>(['fill', 'fit', 'stretch', 'center', 'tile']);
+
 export const defaultSettings: Settings = {
-  wallpaper: 'architecture',
+  wallpaperCustomized: false,
+  wallpaperId: portfolioConfig.defaultWallpaperId,
+  wallpaperUseCustom: false,
+  wallpaperFit: portfolioConfig.defaultWallpaper.fit,
+  wallpaperFocusX: portfolioConfig.defaultWallpaper.focusX,
+  wallpaperFocusY: portfolioConfig.defaultWallpaper.focusY,
+  wallpaperBrightness: portfolioConfig.defaultWallpaper.brightness,
+  wallpaperOverlay: portfolioConfig.defaultWallpaper.overlay,
+  wallpaperBlur: portfolioConfig.defaultWallpaper.blur,
   accent: 'blue',
   sound: false,
   motion: 'system',
@@ -22,21 +34,53 @@ const accents = {
   ice: ['#79B8FF', '#8B6CFF'],
 } as const;
 
-export function normalizeSettings(input: Partial<Settings> | null | undefined): Settings {
-  const next: Settings = { ...defaultSettings, ...(input ?? {}) };
-  if (next.wallpaper !== 'architecture' && next.wallpaper !== 'grid' && next.wallpaper !== 'signal') {
-    next.wallpaper = 'architecture';
+function clamp(value: unknown, min: number, max: number, fallback: number): number {
+  const number = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(max, Math.max(min, number));
+}
+
+type Legacy = Partial<Settings> & { wallpaper?: string };
+
+export function normalizeSettings(input: Legacy | null | undefined): Settings {
+  const raw = input ?? {};
+  const next: Settings = { ...defaultSettings, ...raw };
+  let customized = raw.wallpaperCustomized === true;
+  let wallpaperId = typeof raw.wallpaperId === 'string' ? raw.wallpaperId : '';
+
+  if (!wallpaperId && typeof raw.wallpaper === 'string') {
+    const legacy: Record<string, string> = { architecture: 'default', grid: 'pixel', signal: 'signal' };
+    wallpaperId = legacy[raw.wallpaper] ?? portfolioConfig.defaultWallpaperId;
+    if (raw.wallpaper === 'grid' || raw.wallpaper === 'signal') customized = true;
   }
+
+  if (!wallpapers.some((item) => item.id === wallpaperId)) wallpaperId = portfolioConfig.defaultWallpaperId;
+  if (wallpaperId === 'signal' && raw.signalUnlocked !== true) {
+    wallpaperId = portfolioConfig.defaultWallpaperId;
+    customized = false;
+  }
+
+  next.wallpaperCustomized = customized;
+  next.wallpaperId = wallpaperId;
+  next.wallpaperUseCustom = raw.wallpaperUseCustom === true && customized;
+  next.wallpaperFit = FITS.has(raw.wallpaperFit as WallpaperFit)
+    ? (raw.wallpaperFit as WallpaperFit)
+    : defaultSettings.wallpaperFit;
+  next.wallpaperFocusX = clamp(raw.wallpaperFocusX, 0, 100, defaultSettings.wallpaperFocusX);
+  next.wallpaperFocusY = clamp(raw.wallpaperFocusY, 0, 100, defaultSettings.wallpaperFocusY);
+  next.wallpaperBrightness = clamp(raw.wallpaperBrightness, 40, 140, defaultSettings.wallpaperBrightness);
+  next.wallpaperOverlay = clamp(raw.wallpaperOverlay, 0, 0.75, defaultSettings.wallpaperOverlay);
+  next.wallpaperBlur = clamp(raw.wallpaperBlur, 0, 16, defaultSettings.wallpaperBlur);
+
   if (next.accent !== 'blue' && next.accent !== 'purple' && next.accent !== 'ice') next.accent = 'blue';
   if (next.motion !== 'system' && next.motion !== 'full' && next.motion !== 'reduced') next.motion = 'system';
-  if (next.wallpaper === 'signal' && !next.signalUnlocked) next.wallpaper = 'architecture';
-  next.sound = input?.sound === true;
-  next.hiddenIcons = Array.isArray(input?.hiddenIcons) ? input.hiddenIcons.filter((id) => typeof id === 'string') : [];
-  next.iconPositions = input?.iconPositions && typeof input.iconPositions === 'object' ? input.iconPositions : {};
-  next.customLayout = input?.customLayout === true;
-  next.signalUnlocked = input?.signalUnlocked === true;
-  next.seenHint = input?.seenHint === true;
-  next.companion = input?.companion === true;
+  next.sound = raw.sound === true;
+  next.hiddenIcons = Array.isArray(raw.hiddenIcons) ? raw.hiddenIcons.filter((id) => typeof id === 'string') : [];
+  next.iconPositions = raw.iconPositions && typeof raw.iconPositions === 'object' ? raw.iconPositions : {};
+  next.customLayout = raw.customLayout === true;
+  next.signalUnlocked = raw.signalUnlocked === true;
+  next.seenHint = raw.seenHint === true;
+  next.companion = raw.companion === true;
   return next;
 }
 
@@ -44,7 +88,7 @@ export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return defaultSettings;
-    return normalizeSettings(JSON.parse(raw) as Partial<Settings>);
+    return normalizeSettings(JSON.parse(raw) as Legacy);
   } catch {
     return defaultSettings;
   }
@@ -60,7 +104,6 @@ export function saveSettings(settings: Settings): void {
 
 export function applySettings(settings: Settings): void {
   const root = document.documentElement;
-  root.dataset.wallpaper = settings.wallpaper;
   root.dataset.accent = settings.accent;
   root.dataset.companion = settings.companion ? 'on' : 'off';
   root.classList.toggle('force-motion', settings.motion === 'full');
@@ -74,4 +117,9 @@ export function motionReduced(settings: Settings): boolean {
   if (settings.motion === 'reduced') return true;
   if (settings.motion === 'full') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+export function activeWallpaperChoice(settings: Settings): { id: string; custom: boolean } {
+  if (!settings.wallpaperCustomized) return { id: portfolioConfig.defaultWallpaperId, custom: false };
+  return { id: settings.wallpaperId, custom: settings.wallpaperUseCustom };
 }

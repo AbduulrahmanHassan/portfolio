@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { apps } from '../data/apps';
-import { profile } from '../data/profile';
+import { profile, socials } from '../content/catalog';
 import { searchPortfolio, type SearchHit } from '../os/search';
 import { BOOT_KEY } from '../os/settings';
 import { useOs } from '../os/OsContext';
@@ -122,7 +122,7 @@ export function StartMenu() {
           Settings
         </button>
         <div className="start-links">
-          {profile.links.slice(0, 3).map((link) => (
+          {socials.links.slice(0, 3).map((link) => (
             <a key={link.id} href={link.href} {...externalLink}>
               {link.label}
             </a>

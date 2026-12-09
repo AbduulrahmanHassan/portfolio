@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { MediaStage } from '../components/MediaStage';
-import { projects } from '../data/projects';
+import { projects } from '../content/catalog';
 import { useOs } from '../os/OsContext';
 import { cx, formatDuration } from '../utils/format';
 
 export default function XRLab() {
   const { openApp } = useOs();
   const documented = projects.filter((project) => project.categories.includes('xr'));
-  const extra = projects.filter((project) => project.id === 'hazard-factory');
+  const extra = projects.filter((project) => project.categories.includes('showreel') && !project.categories.includes('xr'));
   const all = [...documented, ...extra];
   const [activeId, setActiveId] = useState(documented[0]?.id ?? extra[0]?.id);
   const active = all.find((project) => project.id === activeId) ?? all[0];
@@ -58,11 +58,11 @@ export default function XRLab() {
             </div>
             <div>
               <dt>Duration</dt>
-              <dd>{active.video ? formatDuration(active.video.duration) : 'No video'}</dd>
+              <dd>{active.video?.duration ? formatDuration(active.video.duration) : active.video ? 'Video' : 'No video'}</dd>
             </div>
             <div>
               <dt>Upload</dt>
-              <dd>{active.video?.uploaded ?? '—'}</dd>
+              <dd>{active.video?.kind === 'vimeo' ? active.video.uploaded ?? '—' : active.video ? 'File' : '—'}</dd>
             </div>
           </dl>
           <p>{active.summary}</p>

@@ -1,14 +1,17 @@
-import { experience } from '../data/experience';
-import { profile } from '../data/profile';
+import { education, profile } from '../content/catalog';
 
 export default function About() {
-  const schools = experience.filter((item) => item.kind === 'Education');
+  const schools = education;
   return (
     <div className="about app-scroll">
       <aside className="about-id">
-        <div className="monogram lg" aria-hidden="true">
-          AH
-        </div>
+        {profile.photo ? (
+          <img className="about-photo" src={profile.photo} alt="" />
+        ) : (
+          <div className="monogram lg" aria-hidden="true">
+            AH
+          </div>
+        )}
         <h3>{profile.displayName}</h3>
         <p className="about-title">{profile.title}</p>
         <p className="muted">{profile.siteRole}</p>

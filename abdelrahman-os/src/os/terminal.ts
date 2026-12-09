@@ -1,7 +1,7 @@
 import { apps } from '../data/apps';
-import { experience } from '../data/experience';
-import { profile } from '../data/profile';
-import { projects } from '../data/projects';
+import { profile, projects, socials, timeline, wallpaperById } from '../content/catalog';
+import { portfolioConfig } from '../data/portfolio.config';
+import { activeWallpaperChoice } from './settings';
 import { skillGroups, skillsIn } from '../data/skills';
 import type { AppId, CategoryId, Settings } from '../data/types';
 import { categoryLabel, formatDuration } from '../utils/format';
@@ -57,6 +57,12 @@ function err(text: string): TermLine {
   return { kind: 'err', text };
 }
 
+function wallpaperLabel(settings: Settings): string {
+  const choice = activeWallpaperChoice(settings);
+  if (choice.custom) return 'Custom';
+  return (wallpaperById(choice.id)?.name ?? portfolioConfig.defaultWallpaperId).slice(0, 22);
+}
+
 function listProjects(filter?: CategoryId): TermLine[] {
   const list = filter ? projects.filter((project) => project.categories.includes(filter)) : projects;
   if (!list.length) return [out('No records in that filter.')];
@@ -65,7 +71,7 @@ function listProjects(filter?: CategoryId): TermLine[] {
     info(
       `  ${project.categories.map(categoryLabel).join(' · ')}${
         project.technologies.length ? ` · ${project.technologies.join(', ')}` : ''
-      }${project.video ? ` · ${formatDuration(project.video.duration)}` : ''}`,
+      }${project.video?.duration ? ` · ${formatDuration(project.video.duration)}` : ''}`,
     ),
     info(`  ${project.summary}`),
     out(''),
@@ -135,7 +141,7 @@ export function runCommand(raw: string, settings: Settings, now: Date): CommandR
       );
     case 'experience':
       return result(
-        experience.flatMap((item) => [
+        timeline.flatMap((item) => [
           out(`${item.title} — ${item.organization}`),
           info(`  ${item.period} · ${item.place}`),
           info(`  ${item.summary}`),
@@ -143,12 +149,12 @@ export function runCommand(raw: string, settings: Settings, now: Date): CommandR
         ]),
       );
     case 'socials':
-      return result(profile.links.map((link) => out(`${link.label.padEnd(18, ' ')} ${link.href}`)));
+      return result(socials.links.map((link) => out(`${link.label.padEnd(18, ' ')} ${link.href}`)));
     case 'contact':
       return result([
-        ...profile.emails.map((email) => out(`${email.label.padEnd(18, ' ')} ${email.value}`)),
-        out(`${'Phone'.padEnd(18, ' ')} ${profile.phone.value}`),
-        out(`${'WhatsApp'.padEnd(18, ' ')} ${profile.whatsapp.href}`),
+        ...socials.emails.map((email) => out(`${email.label.padEnd(18, ' ')} ${email.value}`)),
+        out(`${'Phone'.padEnd(18, ' ')} ${socials.phone.value}`),
+        out(`${'WhatsApp'.padEnd(18, ' ')} ${socials.whatsapp.href}`),
         info('Type resume to open the CV, or open contact for the full panel.'),
       ]);
     case 'resume':
@@ -196,7 +202,7 @@ export function runCommand(raw: string, settings: Settings, now: Date): CommandR
         out(`│ projects   ${String(projects.length).padEnd(22, ' ')}│`),
         out(`│ shell      portfolio terminal    │`),
         out(`│ sound      ${(settings.sound ? 'on' : 'off').padEnd(22, ' ')}│`),
-        out(`│ wallpaper  ${settings.wallpaper.padEnd(22, ' ')}│`),
+        out(`│ wallpaper  ${wallpaperLabel(settings).padEnd(22, ' ')}│`),
         out('└──────────────────────────────────┘'),
         info('Reads the archive in this tab. It is not a machine inventory.'),
       ]);
@@ -221,7 +227,7 @@ export function runCommand(raw: string, settings: Settings, now: Date): CommandR
       return result(
         [
           out('This terminal cannot hire anyone.'),
-          out(`Published inbox: ${profile.emails[0].value}`),
+          out(`Published inbox: ${socials.emails[0]?.value ?? ''}`),
           info('Opening contact.'),
         ],
         [{ type: 'open', appId: 'contact' }],

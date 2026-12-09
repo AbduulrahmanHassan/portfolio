@@ -53,28 +53,29 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 }
 .os-desktop { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 
-.wallpaper { position: absolute; inset: 0; pointer-events: none; background: var(--navy); }
-.wallpaper-glow {
+.wallpaper {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(880px 520px at 80% 12%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
-    radial-gradient(640px 420px at 12% 100%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 60%);
+  pointer-events: none;
+  background-color: var(--navy);
+  background-repeat: repeat;
+  background-position: center;
 }
-.wallpaper-grid {
+.wallpaper-photo {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(rgba(233, 237, 250, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(233, 237, 250, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(circle at 70% 40%, #000 0%, transparent 72%);
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 280ms ease;
 }
-html[data-wallpaper="grid"] .wallpaper-grid { mask-image: none; opacity: 0.85; }
-.wallpaper-art { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
-html[data-wallpaper="architecture"] .wall-arch,
-html[data-wallpaper="grid"] .wall-grid,
-html[data-wallpaper="signal"] .wall-signal { display: block; }
+.wallpaper-photo.is-in { opacity: 1; }
+.wallpaper-shade {
+  position: absolute;
+  inset: 0;
+  background: #070b16;
+  pointer-events: none;
+}
 .mote {
   position: absolute;
   width: 2px;

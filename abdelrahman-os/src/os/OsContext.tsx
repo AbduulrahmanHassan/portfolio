@@ -9,12 +9,13 @@ import {
   type ReactNode,
 } from 'react';
 import { appById } from '../data/apps';
-import { projectById } from '../data/projects';
+import { projectById } from '../content/catalog';
 import type { AppId, Settings } from '../data/types';
 import { useMediaMode, type LayoutMode } from '../hooks/useMediaMode';
 import { clampBox, desktopRect, maximizedBox, snappedBox, type Box } from './bounds';
-import { applySettings, loadSettings, normalizeSettings, saveSettings } from './settings';
+import { defaultSettings, applySettings, loadSettings, normalizeSettings, saveSettings } from './settings';
 import { playSound, type SoundKind } from './sounds';
+import { deleteCustomWallpaper, loadCustomWallpaper, saveCustomWallpaper } from './wallpaperStore';
 
 export type WinState = {
   id: string;
@@ -57,6 +58,9 @@ type OsValue = {
   taskbarActivate: (id: string) => void;
   commitBounds: (id: string, patch: Partial<WinState>) => void;
   patchSettings: (partial: Partial<Settings>, message?: string) => void;
+  customWallpaperUrl: string | null;
+  rememberCustomWallpaper: (blob: Blob) => Promise<void>;
+  forgetCustomWallpaper: () => Promise<void>;
   unlockSignal: () => void;
   notify: (text: string) => void;
   play: (kind: SoundKind) => void;
@@ -159,11 +163,52 @@ export function OsProvider({ children }: { children: ReactNode }) {
     [notify],
   );
 
+  const [customWallpaperUrl, setCustomWallpaperUrl] = useState<string | null>(null);
+
+  const rememberCustomWallpaper = useCallback(async (blob: Blob) => {
+    await saveCustomWallpaper(blob);
+    const url = URL.createObjectURL(blob);
+    setCustomWallpaperUrl((previous) => {
+      if (previous) URL.revokeObjectURL(previous);
+      return url;
+    });
+  }, []);
+
+  const forgetCustomWallpaper = useCallback(async () => {
+    await deleteCustomWallpaper();
+    setCustomWallpaperUrl((previous) => {
+      if (previous) URL.revokeObjectURL(previous);
+      return null;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!settings.wallpaperUseCustom) return;
+    let cancelled = false;
+    loadCustomWallpaper()
+      .then((blob) => {
+        if (cancelled || !blob) return;
+        const url = URL.createObjectURL(blob);
+        setCustomWallpaperUrl((previous) => {
+          if (previous) URL.revokeObjectURL(previous);
+          return url;
+        });
+      })
+      .catch(() => {
+        if (!cancelled) notify('The saved wallpaper could not be read. Showing the default.');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [notify, settings.wallpaperUseCustom]);
+
   const unlockSignal = useCallback(() => {
     const current = settingsRef.current;
-    if (current.signalUnlocked && current.wallpaper === 'signal') return;
+    if (current.signalUnlocked && current.wallpaperCustomized && current.wallpaperId === 'signal' && !current.wallpaperUseCustom) {
+      return;
+    }
     patchSettings(
-      { signalUnlocked: true, wallpaper: 'signal' },
+      { signalUnlocked: true, wallpaperCustomized: true, wallpaperUseCustom: false, wallpaperId: 'signal' },
       'Signal wallpaper unlocked. It is a theme, not a credential.',
     );
   }, [patchSettings]);
@@ -309,22 +354,15 @@ export function OsProvider({ children }: { children: ReactNode }) {
 
   const resetSettings = useCallback(() => {
     const unlocked = settingsRef.current.signalUnlocked;
+    void forgetCustomWallpaper();
     patchSettings(
       {
-        wallpaper: 'architecture',
-        accent: 'blue',
-        sound: false,
-        motion: 'system',
-        hiddenIcons: [],
-        iconPositions: {},
-        customLayout: false,
+        ...defaultSettings,
         signalUnlocked: unlocked,
-        seenHint: false,
-        companion: false,
       },
       'Default settings restored.',
     );
-  }, [patchSettings]);
+  }, [forgetCustomWallpaper, patchSettings]);
 
   useEffect(() => {
     const onResize = () => {
@@ -409,6 +447,9 @@ export function OsProvider({ children }: { children: ReactNode }) {
       taskbarActivate,
       commitBounds,
       patchSettings,
+      customWallpaperUrl,
+      rememberCustomWallpaper,
+      forgetCustomWallpaper,
       unlockSignal,
       notify,
       play,
@@ -437,6 +478,9 @@ export function OsProvider({ children }: { children: ReactNode }) {
       taskbarActivate,
       commitBounds,
       patchSettings,
+      customWallpaperUrl,
+      rememberCustomWallpaper,
+      forgetCustomWallpaper,
       unlockSignal,
       notify,
       play,

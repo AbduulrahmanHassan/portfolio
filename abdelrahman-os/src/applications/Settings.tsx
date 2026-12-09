@@ -1,13 +1,8 @@
 import { apps, desktopOrder } from '../data/apps';
-import type { AccentId, MotionPref, WallpaperId } from '../data/types';
+import type { AccentId, MotionPref } from '../data/types';
 import { useOs } from '../os/OsContext';
 import { cx } from '../utils/format';
-
-const walls: { id: WallpaperId; label: string }[] = [
-  { id: 'architecture', label: 'Architecture' },
-  { id: 'grid', label: 'Grid' },
-  { id: 'signal', label: 'Signal' },
-];
+import { WallpaperPanel } from './WallpaperPanel';
 
 const accents: { id: AccentId; label: string }[] = [
   { id: 'blue', label: 'Blue' },
@@ -22,36 +17,11 @@ const motions: { id: MotionPref; label: string }[] = [
 ];
 
 export default function Settings() {
-  const { settings, patchSettings, resetLayout, resetSettings, notify } = useOs();
+  const { settings, patchSettings, resetLayout, resetSettings } = useOs();
 
   return (
     <div className="set app-scroll">
-      <section>
-        <h3>Wallpaper</h3>
-        <div className="set-walls">
-          {walls.map((wall) => {
-            const locked = wall.id === 'signal' && !settings.signalUnlocked;
-            return (
-              <button
-                key={wall.id}
-                type="button"
-                className={cx('wall-option', `is-${wall.id}`, settings.wallpaper === wall.id && 'is-on')}
-                aria-pressed={settings.wallpaper === wall.id}
-                onClick={() => {
-                  if (locked) {
-                    notify('Signal is still locked. It is somewhere on this desktop.');
-                    return;
-                  }
-                  patchSettings({ wallpaper: wall.id }, 'Wallpaper updated.');
-                }}
-              >
-                <i />
-                <span>{locked ? 'Signal locked' : wall.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      <WallpaperPanel />
       <section>
         <h3>Accent</h3>
         <div className="quick-swatches">

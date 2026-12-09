@@ -1,8 +1,6 @@
 import type { AppId } from './types';
 import { apps } from './apps';
-import { experience } from './experience';
-import { profile, RESUME_FILE } from './profile';
-import { projects } from './projects';
+import { certificates, profile, projects, resume, socials, timeline } from '../content/catalog';
 import { recycleNotes } from './notes';
 import { skillGroups, skillsIn } from './skills';
 
@@ -61,7 +59,7 @@ export function createArchive(): FsNode {
       file(
         'education',
         'education.txt',
-        experience
+        timeline
           .filter((item) => item.kind === 'Education')
           .map((item) => `${item.title}\n${item.organization}\n${item.period} · ${item.place}\n${item.summary}`)
           .join('\n\n'),
@@ -80,35 +78,30 @@ export function createArchive(): FsNode {
     folder(
       'games-folder',
       'Game Development',
-      [
-        file(
-          'game-null',
-          'SUBJECT NULL.record',
-          projects.find((project) => project.id === 'subject-null')?.summary ?? '',
-          { type: 'project', projectId: 'subject-null' },
-          'Game',
+      projects
+        .filter((project) => project.categories.includes('game') || /gameplay/i.test(project.summary))
+        .map((project) =>
+          file(
+            `game-${project.id}`,
+            `${project.name}.record`,
+            project.summary,
+            { type: 'project', projectId: project.id },
+            project.categories.includes('game') ? 'Game' : 'Gameplay note',
+          ),
         ),
-        file(
-          'game-note',
-          'hazard-hunt-note.txt',
-          'Hazard Hunt is filed as a VR simulation. Its resume text also calls the piece scenario-based gameplay, so a shortcut is kept here.',
-          { type: 'project', projectId: 'hazard-hunt' },
-          'Note',
-        ),
-      ],
     ),
     folder(
       'xr-folder',
       'XR Development',
       projects
-        .filter((project) => project.categories.includes('xr') || project.id === 'hazard-factory')
+        .filter((project) => project.categories.includes('xr') || project.categories.includes('showreel'))
         .map((project) =>
           file(
             `xr-${project.id}`,
             `${project.name}.record`,
             project.summary,
             { type: 'project', projectId: project.id },
-            project.video ? project.video.uploaded : 'Record',
+            project.video?.kind === 'vimeo' && project.video.uploaded ? project.video.uploaded : 'Record',
           ),
         ),
     ),
@@ -120,9 +113,9 @@ export function createArchive(): FsNode {
         { type: 'app', appId: 'art' },
         'Note',
       ),
-      file('art-behance', 'Behance.url', profile.links.find((link) => link.id === 'behance')?.href ?? '', {
+      file('art-behance', 'Behance.url', socials.links.find((link) => link.id === 'behance')?.href ?? '', {
         type: 'href',
-        href: profile.links.find((link) => link.id === 'behance')?.href ?? '',
+        href: socials.links.find((link) => link.id === 'behance')?.href ?? '',
       }, 'Link'),
       ...projects
         .filter((project) => project.thumbnail)
@@ -139,7 +132,7 @@ export function createArchive(): FsNode {
     folder(
       'experience-folder',
       'Experience',
-      experience.map((item) =>
+      timeline.map((item) =>
         file(
           `exp-${item.id}`,
           `${item.organization}.record`,
@@ -162,25 +155,39 @@ export function createArchive(): FsNode {
         ),
       ),
     ),
-    folder('certificates', 'Certificates', [
-      file(
-        'certificates-readme',
-        'read-me.txt',
-        'No certificate files are included in this portfolio archive. Education records are in Personal Information and in Experience.',
-        { type: 'app', appId: 'experience' },
-        'Note',
-      ),
-    ]),
+    folder(
+      'certificates',
+      'Certificates',
+      certificates.length
+        ? certificates.map((item) =>
+            file(
+              `cert-${item.id}`,
+              item.file ? item.file.split('/').pop() || `${item.name}.file` : `${item.name}.txt`,
+              [item.name, item.issuer, item.period, item.note].filter(Boolean).join('\n'),
+              item.file ? { type: 'href', href: item.file } : { type: 'app', appId: 'experience' },
+              item.issuer || 'Certificate',
+            ),
+          )
+        : [
+            file(
+              'certificates-readme',
+              'read-me.txt',
+              'No certificate files are included in this portfolio archive. Add them in src/data/certificates.ts. Education records are in Personal Information and in Experience.',
+              { type: 'app', appId: 'experience' },
+              'Note',
+            ),
+          ],
+    ),
     folder('resume-folder', 'Resume', [
-      file('resume-file', RESUME_FILE, 'Resume PDF included with the portfolio.', { type: 'resume' }, 'PDF'),
+      file('resume-file', resume.fileName, 'Resume PDF included with the portfolio.', { type: 'resume' }, 'PDF'),
     ]),
     folder('contact-folder', 'Contact', [
-      ...profile.emails.map((email) =>
+      ...socials.emails.map((email) =>
         file(`mail-${email.value}`, `${email.label}.mailto`, email.value, { type: 'href', href: email.href }, email.source),
       ),
-      file('phone', 'phone.tel', profile.phone.value, { type: 'href', href: profile.phone.href }, 'Phone'),
-      file('whatsapp', 'WhatsApp.url', profile.whatsapp.href, { type: 'href', href: profile.whatsapp.href }, 'WhatsApp'),
-      ...profile.links.map((link) => file(`link-${link.id}`, `${link.label}.url`, link.href, { type: 'href', href: link.href }, 'Link')),
+      file('phone', 'phone.tel', socials.phone.value, { type: 'href', href: socials.phone.href }, 'Phone'),
+      file('whatsapp', 'WhatsApp.url', socials.whatsapp.href, { type: 'href', href: socials.whatsapp.href }, 'WhatsApp'),
+      ...socials.links.map((link) => file(`link-${link.id}`, `${link.label}.url`, link.href, { type: 'href', href: link.href }, 'Link')),
     ]),
     folder(
       'recycle-folder',

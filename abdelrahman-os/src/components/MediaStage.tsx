@@ -17,6 +17,23 @@ export function MediaStage({ project }: { project: Project }) {
     );
   }
 
+  if (video.kind === 'file') {
+    return (
+      <div className="media-stage" style={{ aspectRatio: String(video.aspect) }}>
+        <video
+          src={video.src}
+          poster={video.poster || project.thumbnail}
+          controls
+          playsInline
+          preload="metadata"
+          onPlay={() => markPlayed(project.id)}
+        />
+      </div>
+    );
+  }
+
+  const length = video.duration ? ` · ${formatDuration(video.duration)}` : '';
+
   return (
     <div className="media-stage" style={{ aspectRatio: String(video.aspect) }}>
       {playing && (
@@ -44,7 +61,7 @@ export function MediaStage({ project }: { project: Project }) {
         ) : (
           <span className="media-blank">{project.showreelTitle || project.name}</span>
         )}
-        {!playing && <span className="media-play">Play footage · {formatDuration(video.duration)}</span>}
+        {!playing && <span className="media-play">Play footage{length}</span>}
       </button>
     </div>
   );

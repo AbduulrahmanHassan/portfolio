@@ -25,9 +25,6 @@
           ice: ['#79B8FF', '#8B6CFF']
         };
         var pair = accents[saved.accent] || accents.blue;
-        var wall = saved.wallpaper || 'architecture';
-        if (wall === 'signal' && !saved.signalUnlocked) wall = 'architecture';
-        document.documentElement.dataset.wallpaper = wall;
         document.documentElement.dataset.accent = saved.accent || 'blue';
         if (saved.companion) document.documentElement.dataset.companion = 'on';
         document.documentElement.style.setProperty('--accent', pair[0]);

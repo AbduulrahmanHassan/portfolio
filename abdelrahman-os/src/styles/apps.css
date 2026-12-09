@@ -83,7 +83,8 @@
 }
 .detail-poster { padding: 36px 24px; margin-bottom: 16px; }
 .detail-poster h3 { font-size: 40px; letter-spacing: 0.12em; margin: 0 0 8px; }
-.media-stage iframe, .media-poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.media-stage iframe, .media-stage video, .media-poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.media-stage video { object-fit: contain; background: #070b16; }
 .media-stage iframe { background: #070b16; opacity: 0; }
 .media-stage iframe.is-ready { opacity: 1; }
 .media-poster.is-under { z-index: 1; pointer-events: none; }
@@ -107,7 +108,9 @@
 .detail-head dl div + div { margin-top: 8px; }
 .detail ul { margin: 0; padding-left: 18px; }
 .detail ul li + li { margin-top: 4px; }
-.detail-still { border: 0; background: #070b16; padding: 0; border-radius: 10px; overflow: hidden; max-width: 420px; }
+.detail-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.detail-still { border: 0; background: #070b16; padding: 0; border-radius: 10px; overflow: hidden; width: 100%; }
+.about-photo { width: 84px; height: 84px; object-fit: cover; border-radius: 20px; border: 1px solid var(--line-strong); }
 
 .xr { display: grid; grid-template-columns: 250px 1fr; min-height: 0; }
 .xr aside { border-right: 1px solid var(--line); overflow: auto; padding: 12px; }
@@ -197,7 +200,37 @@
 .term-form span { color: var(--accent); flex: none; }
 .term-form input { flex: 1; border: 0; background: transparent; outline: none; font-family: var(--mono); }
 
-.set section { padding: 8px 0 16px; border-bottom: 1px solid var(--line); }
+.set section, .wallpaper-settings { padding: 8px 0 16px; border-bottom: 1px solid var(--line); }
+.wallpaper-preview {
+  position: relative;
+  height: 160px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #070b16;
+  border: 1px solid var(--line);
+}
+.wallpaper-preview img, .wallpaper-preview div {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.wallpaper-preview div { background-repeat: repeat; background-position: center; }
+.wallpaper-preview span { position: absolute; inset: 0; background: #070b16; pointer-events: none; }
+.wallpaper-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
+.wallpaper-card {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  border-radius: 10px;
+  padding: 6px;
+  text-align: left;
+}
+.wallpaper-card img { height: 64px; width: 100%; object-fit: cover; border-radius: 6px; }
+.wallpaper-card span { display: block; margin-top: 4px; font-size: 12px; }
+.wallpaper-card.is-on { border-color: var(--accent); }
+.wallpaper-upload input { display: none; }
+.wallpaper-slider { display: grid; grid-template-columns: 140px 1fr; gap: 8px; align-items: center; font-size: 13px; margin: 6px 0; }
+.wallpaper-slider input { width: 100%; }
 .set h3 { font-size: 15px; }
 .set-walls { display: flex; gap: 10px; flex-wrap: wrap; }
 .wall-option { width: 120px; border: 1px solid var(--line); background: transparent; border-radius: 12px; padding: 8px; color: inherit; }
