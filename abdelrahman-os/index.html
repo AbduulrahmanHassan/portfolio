@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-wallpaper="architecture" data-accent="blue">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B1020" />
+    <title>Abdelrahman OS</title>
+    <meta
+      name="description"
+      content="Abdelrahman Hassan — game developer and XR developer. A personal desktop for projects, simulations, and contact."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      try {
+        var saved = JSON.parse(localStorage.getItem('aos-settings-v1') || '{}');
+        var accents = {
+          blue: ['#548CFF', '#8B6CFF'],
+          purple: ['#8B6CFF', '#548CFF'],
+          ice: ['#79B8FF', '#8B6CFF']
+        };
+        var pair = accents[saved.accent] || accents.blue;
+        document.documentElement.dataset.accent = saved.accent || 'blue';
+        if (saved.companion) document.documentElement.dataset.companion = 'on';
+        document.documentElement.style.setProperty('--accent', pair[0]);
+        document.documentElement.style.setProperty('--accent-2', pair[1]);
+        if (saved.motion === 'reduced') document.documentElement.classList.add('force-reduce');
+        if (saved.motion === 'full') document.documentElement.classList.add('force-motion');
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

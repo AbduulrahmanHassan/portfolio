@@ -1,0 +1,147 @@
+import { useEffect, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
+import { apps } from '../data/apps';
+import { useOs } from '../os/OsContext';
+import { cx } from '../utils/format';
+import { CoreMark, Glyph } from './Icons';
+
+export function Taskbar() {
+  const {
+    windows,
+    focusedId,
+    openApp,
+    taskbarActivate,
+    setStartOpen,
+    startOpen,
+    quickOpen,
+    setQuickOpen,
+    settings,
+    patchSettings,
+    play,
+    mode,
+  } = useOs();
+  const pins = apps.filter((app) => app.pinned);
+
+  return (
+    <footer className="taskbar">
+      <div className="task-left">
+        <button
+          type="button"
+          className={cx('task-start', startOpen && 'is-on')}
+          aria-label="Start"
+          aria-expanded={startOpen}
+          onMouseEnter={() => play('hover')}
+          onClick={() => {
+            play('click');
+            setStartOpen(!startOpen);
+          }}
+        >
+          <CoreMark />
+          {mode !== 'mobile' && <span>Start</span>}
+        </button>
+        <button type="button" className="task-search" onClick={() => setStartOpen(true)}>
+          <span>Search</span>
+        </button>
+        <div className="task-pins" aria-label="Pinned applications">
+          {pins.map((app) => (
+            <button key={app.id} type="button" title={app.title} aria-label={app.title} onClick={() => openApp(app.id)}>
+              <Glyph id={app.id} size={18} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="task-apps" aria-label="Open applications">
+        {windows.map((win) => (
+          <button
+            key={win.id}
+            type="button"
+            className={cx('task-app', focusedId === win.id && !win.minimized && 'is-on', win.minimized && 'is-min')}
+            onClick={() => taskbarActivate(win.id)}
+            aria-pressed={focusedId === win.id && !win.minimized}
+          >
+            <Glyph id={win.appId} size={16} />
+            {mode === 'desktop' && <span>{win.title}</span>}
+          </button>
+        ))}
+      </div>
+      <div className="task-tray">
+        <button
+          type="button"
+          className="task-sound"
+          aria-label={settings.sound ? 'Sound on' : 'Sound off'}
+          aria-pressed={settings.sound}
+          onClick={() => {
+            const next = !settings.sound;
+            patchSettings({ sound: next }, next ? 'Sound is on.' : 'Sound is off.');
+          }}
+        >
+          {settings.sound ? <Volume2 size={16} /> : <VolumeX size={16} />}
+        </button>
+        <Clock open={quickOpen} onToggle={() => setQuickOpen(!quickOpen)} />
+      </div>
+      {quickOpen && <QuickSettings />}
+    </footer>
+  );
+}
+
+function Clock({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <button type="button" className={cx('task-clock', open && 'is-on')} onClick={onToggle} aria-expanded={open}>
+      <span>{now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+      <small>{now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</small>
+    </button>
+  );
+}
+
+function QuickSettings() {
+  const { settings, patchSettings, openApp, setQuickOpen } = useOs();
+  const accents = [
+    { id: 'blue', label: 'Blue' },
+    { id: 'purple', label: 'Purple' },
+    { id: 'ice', label: 'Ice' },
+  ] as const;
+  return (
+    <div className="quick-panel" role="dialog" aria-label="Quick settings">
+      <p className="kicker">Quick settings</p>
+      <div className="quick-row">
+        <span>Sound</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={settings.sound}
+          className={cx('switch', settings.sound && 'is-on')}
+          onClick={() => patchSettings({ sound: !settings.sound }, settings.sound ? 'Sound is off.' : 'Sound is on.')}
+        >
+          <i />
+        </button>
+      </div>
+      <div className="quick-swatches">
+        {accents.map((accent) => (
+          <button
+            key={accent.id}
+            type="button"
+            className={cx('swatch', `is-${accent.id}`, settings.accent === accent.id && 'is-on')}
+            aria-label={`${accent.label} accent`}
+            aria-pressed={settings.accent === accent.id}
+            onClick={() => patchSettings({ accent: accent.id }, 'Accent updated.')}
+          />
+        ))}
+      </div>
+      <button
+        type="button"
+        className="text-btn"
+        onClick={() => {
+          setQuickOpen(false);
+          openApp('settings');
+        }}
+      >
+        All settings
+      </button>
+    </div>
+  );
+}
