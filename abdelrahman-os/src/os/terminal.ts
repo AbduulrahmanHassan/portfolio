@@ -101,7 +101,7 @@ export function runCommand(raw: string, settings: Settings, now: Date): CommandR
         info('  projects             list the archive'),
         info('  projects --xr        XR records'),
         info('  projects --games     game records'),
-        info('  projects --showreel  arcade videos'),
+        info('  projects --showreel  showreel videos'),
         info('  skills               skills by group'),
         info('  experience           work and education'),
         info('  socials              professional links'),

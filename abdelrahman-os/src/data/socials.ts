@@ -28,6 +28,5 @@ export const socials = {
     { id: 'github', label: 'GitHub', href: 'https://github.com/AbduulrahmanHassan' },
     { id: 'behance', label: 'Behance', href: 'https://www.behance.net/Abduulrahman' },
     { id: 'vimeo', label: 'Vimeo', href: 'https://vimeo.com/user261325393' },
-    { id: 'arcade', label: 'Arcade portfolio', href: 'https://portfolio-gules-rho-14.vercel.app' },
   ],
 };

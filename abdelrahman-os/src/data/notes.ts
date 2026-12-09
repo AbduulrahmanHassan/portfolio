@@ -9,7 +9,7 @@ export const recycleNotes: ArchiveNote[] = [
   {
     id: 'bin-note',
     name: 'read-me.txt',
-    body: 'Nothing in here is trash. The four arcade videos are still the showreel, and the resume PDF lives in Resume. This bin only keeps a few desktop notes.',
+    body: 'Nothing in here is trash. The four showreel videos are in My Projects, and the resume PDF lives in Resume. This bin only keeps a few desktop notes.',
   },
   {
     id: 'bin-dev',

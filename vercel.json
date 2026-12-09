@@ -1,0 +1,6 @@
+{
+  "framework": "vite",
+  "installCommand": "npm install --prefix abdelrahman-os",
+  "buildCommand": "npm run build --prefix abdelrahman-os",
+  "outputDirectory": "abdelrahman-os/dist"
+}

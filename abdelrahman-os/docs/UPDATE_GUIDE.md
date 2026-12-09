@@ -19,7 +19,7 @@ Open the local address printed in the terminal (it looks like `http://127.0.0.1:
 
 ## Publish the changes
 
-Commit the files you changed, then publish the `abdelrahman-os` folder again the same way this site was published. The arcade at the root of the repository is a different site. Do not edit it for these updates.
+Commit the files you changed and merge them into `main`. The site at the repository root is this app: the host builds `abdelrahman-os` and publishes that. There is no separate arcade site to edit.
 
 A wallpaper you upload inside Settings is stored only in that browser. It is not the wallpaper other people see. To change the wallpaper for everyone, follow “Change the default wallpaper” below.
 
