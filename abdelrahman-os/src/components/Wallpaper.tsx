@@ -67,7 +67,9 @@ export function Wallpaper() {
 function imageStyleFor(fit: WallpaperFit, display: WallpaperDisplay): CSSProperties {
   const position = `${display.focusX}% ${display.focusY}%`;
   const filter = `brightness(${display.brightness}%) blur(${display.blur}px)`;
-  if (fit === 'stretch') return { objectFit: 'fill', objectPosition: position, filter };
-  if (fit === 'fit' || fit === 'center') return { objectFit: 'contain', objectPosition: 'center', filter };
-  return { objectFit: 'cover', objectPosition: position, filter };
+  // Keep object-fit in sync with CSS data-fit rules; always size to the desktop box.
+  const box: CSSProperties = { width: '100%', height: '100%', maxWidth: 'none', maxHeight: 'none' };
+  if (fit === 'stretch') return { ...box, objectFit: 'fill', objectPosition: position, filter };
+  if (fit === 'fit' || fit === 'center') return { ...box, objectFit: 'contain', objectPosition: 'center', filter };
+  return { ...box, objectFit: 'cover', objectPosition: position, filter };
 }
