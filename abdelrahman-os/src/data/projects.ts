@@ -197,4 +197,38 @@ export const projectEntries: ProjectEntry[] = [
     ],
     links: [{ label: 'Watch on Vimeo', href: 'https://vimeo.com/1227963361/8f03c2e299' }],
   },
+  {
+    id: 'grand-theft-khashab',
+    slug: 'grand-theft-khashab',
+    name: 'Grand Theft Khashab',
+    showreelTitle: 'Dumyat VR',
+    categories: ['game', 'xr'],
+    summary:
+      'An immersive VR experience inspired by Damietta, Egypt — carpentry, fishing, shipbuilding, and AI conversations that bring local culture to life.',
+    description: [
+      'An interactive VR experience inspired by the real city of Damietta, Egypt.',
+      'Features hands-on carpentry activities (cutting, painting, gluing, and blueprint-based assembly), a realistic fishing experience in Ras El Bar, AI-powered conversations in Arabic and English for selling fish, and an interactive shipbuilding activity.',
+      'Combines realistic environments, immersive VR interactions, and AI technology to bring Damietta’s culture and heritage to life.',
+    ],
+    features: [
+      'Carpentry activities: cutting, painting, gluing, and blueprint-based assembly',
+      'Fishing experience in Ras El Bar',
+      'AI conversations in Arabic and English for selling fish',
+      'Interactive shipbuilding',
+    ],
+    // Add images under public/assets/projects/grand-theft-khashab/ then uncomment:
+    // thumbnail: '/assets/projects/grand-theft-khashab/thumbnail.jpg',
+    // cover: '/assets/projects/grand-theft-khashab/cover.jpg',
+    // screenshots: [
+    //   { src: '/assets/projects/grand-theft-khashab/screenshots/01.jpg', caption: 'Gameplay still.' },
+    // ],
+    videos: [
+      {
+        type: 'vimeo',
+        vimeoId: '1254215999',
+        aspect: 16 / 9,
+      },
+    ],
+    links: [{ label: 'Watch on Vimeo', href: 'https://vimeo.com/1254215999' }],
+  },
 ];
