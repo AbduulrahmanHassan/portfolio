@@ -1,6 +1,7 @@
 import { profile, resume } from '../content/catalog';
 
 export default function Resume() {
+  const src = `${resume.url}?v=${resume.cacheKey}`;
   return (
     <div className="resume app-fill">
       <div className="resume-bar">
@@ -10,14 +11,14 @@ export default function Resume() {
             {profile.displayName} · {profile.title}
           </p>
         </div>
-        <a className="text-btn" href={resume.url} download={resume.fileName}>
+        <a className="text-btn" href={src} download={resume.fileName}>
           Download
         </a>
-        <a className="text-btn" href={resume.url} target="_blank" rel="noreferrer">
+        <a className="text-btn" href={src} target="_blank" rel="noreferrer">
           Open in a tab
         </a>
       </div>
-      <iframe title="Abdelrahman Hassan resume" src={resume.url} />
+      <iframe title="Abdelrahman Hassan resume" src={src} />
     </div>
   );
 }
