@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Project } from '../data/types';
 import { useOs } from '../os/OsContext';
-import { formatDuration, vimeoEmbed } from '../utils/format';
+import { formatDuration, vimeoEmbed, youtubeEmbed } from '../utils/format';
 
 export function MediaStage({ project }: { project: Project }) {
   const { markPlayed } = useOs();
@@ -33,13 +33,17 @@ export function MediaStage({ project }: { project: Project }) {
   }
 
   const length = video.duration ? ` · ${formatDuration(video.duration)}` : '';
+  const embed =
+    video.kind === 'youtube'
+      ? youtubeEmbed(video.youtubeId, true)
+      : vimeoEmbed(video.vimeoId, video.hash, true);
 
   return (
     <div className="media-stage" style={{ aspectRatio: String(video.aspect) }}>
       {playing && (
         <iframe
           className={ready ? 'is-ready' : undefined}
-          src={vimeoEmbed(video.vimeoId, video.hash, true)}
+          src={embed}
           title={`${project.name} footage`}
           allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen

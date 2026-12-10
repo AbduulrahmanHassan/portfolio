@@ -31,14 +31,21 @@ function resolveProject(entry: ProjectEntry): Project {
           duration: firstVideo.duration,
           aspect: firstVideo.aspect && firstVideo.aspect > 0 ? firstVideo.aspect : 16 / 9,
         }
-      : {
-          kind: 'vimeo' as const,
-          vimeoId: firstVideo.vimeoId,
-          hash: firstVideo.hash ?? '',
-          duration: firstVideo.duration ?? 0,
-          aspect: firstVideo.aspect && firstVideo.aspect > 0 ? firstVideo.aspect : 16 / 9,
-          uploaded: firstVideo.uploaded,
-        };
+      : firstVideo.type === 'youtube'
+        ? {
+            kind: 'youtube' as const,
+            youtubeId: firstVideo.youtubeId,
+            duration: firstVideo.duration ?? 0,
+            aspect: firstVideo.aspect && firstVideo.aspect > 0 ? firstVideo.aspect : 16 / 9,
+          }
+        : {
+            kind: 'vimeo' as const,
+            vimeoId: firstVideo.vimeoId,
+            hash: firstVideo.hash ?? '',
+            duration: firstVideo.duration ?? 0,
+            aspect: firstVideo.aspect && firstVideo.aspect > 0 ? firstVideo.aspect : 16 / 9,
+            uploaded: firstVideo.uploaded,
+          };
 
   return {
     id: entry.id,

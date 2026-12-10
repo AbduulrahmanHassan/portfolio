@@ -14,6 +14,12 @@ export type ProjectVideoInput =
       uploaded?: string;
     }
   | {
+      type: 'youtube';
+      youtubeId: string;
+      duration?: number;
+      aspect?: number;
+    }
+  | {
       type: 'file';
       src: string;
       poster?: string;
@@ -59,6 +65,12 @@ export type ProjectVideo =
       duration: number;
       aspect: number;
       uploaded?: string;
+    }
+  | {
+      kind: 'youtube';
+      youtubeId: string;
+      duration: number;
+      aspect: number;
     }
   | {
       kind: 'file';

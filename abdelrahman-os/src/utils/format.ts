@@ -40,6 +40,16 @@ export function vimeoEmbed(vimeoId: string, hash: string, autoplay: boolean): st
   return `https://player.vimeo.com/video/${vimeoId}?${query.toString()}`;
 }
 
+export function youtubeEmbed(youtubeId: string, autoplay: boolean): string {
+  const query = new URLSearchParams({
+    rel: '0',
+    modestbranding: '1',
+    playsinline: '1',
+    autoplay: autoplay ? '1' : '0',
+  });
+  return `https://www.youtube.com/embed/${youtubeId}?${query.toString()}`;
+}
+
 export function vimeoWatch(vimeoId: string, hash: string): string {
   return hash ? `https://vimeo.com/${vimeoId}/${hash}` : `https://vimeo.com/${vimeoId}`;
 }
