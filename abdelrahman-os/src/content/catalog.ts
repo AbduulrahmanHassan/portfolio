@@ -70,6 +70,7 @@ function resolveProject(entry: ProjectEntry): Project {
     video,
     links: entry.links ?? [],
     quote: entry.quote,
+    clients: entry.clients ?? [],
   };
 }
 

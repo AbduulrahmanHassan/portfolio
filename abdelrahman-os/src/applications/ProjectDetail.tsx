@@ -50,11 +50,22 @@ export default function ProjectDetail() {
           <div>
             <p className="kicker">{project.categories.map(categoryLabel).join(' · ')}</p>
             <h3>{project.name}</h3>
+            {project.clients.length > 0 && (
+              <p className="project-client">
+                {project.clients.length === 1 ? 'Client' : 'Clients'}: {project.clients.join(' · ')}
+              </p>
+            )}
             {project.showreelTitle && project.showreelTitle !== project.name && (
               <p className="muted">Showreel title: {project.showreelTitle}</p>
             )}
           </div>
           <dl>
+            {project.clients.length > 0 && (
+              <div>
+                <dt>{project.clients.length === 1 ? 'Client' : 'Clients'}</dt>
+                <dd>{project.clients.join(' · ')}</dd>
+              </div>
+            )}
             {project.period && (
               <div>
                 <dt>Period</dt>

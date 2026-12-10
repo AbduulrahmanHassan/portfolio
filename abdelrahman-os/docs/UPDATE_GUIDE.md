@@ -111,7 +111,7 @@ projectIds: ['firefighting', 'my-new-project'],
 
 ## Add experience
 
-Open `src/data/experience.ts` and copy the Action Training Academy object.
+Open `src/data/experience.ts` and copy an existing experience object.
 
 ```ts
 {

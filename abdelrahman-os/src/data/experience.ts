@@ -1,30 +1,32 @@
 import type { ExperienceEntry } from './schema';
 
+/** Standardized public display names for selected clients. */
+export const selectedClients = [
+  'General Motors',
+  'Danone',
+  'Nestlé',
+  'Cairo Petroleum',
+  'Amazon',
+  "L'Oréal",
+  'Weatherford',
+  'Coca-Cola',
+] as const;
+
 export const experience: ExperienceEntry[] = [
   {
-    id: 'action-training',
+    id: 'xr-freelance',
     title: 'XR Developer',
-    organization: 'Action Training Academy',
+    organization: 'Freelance',
     period: 'July 2022 – September 2026',
     place: 'Hybrid',
     summary:
-      'Developed interactive VR safety-training applications and immersive simulations for employee training programs involving major international companies and organizations. Created realistic training scenarios covering workplace hazard awareness, firefighting, emergency response, defensive driving, and safe working procedures.',
+      'Developed immersive VR applications and interactive training simulations, creating realistic scenarios for workplace safety, hazard awareness, emergency response, and practical employee training.',
     points: [
-      'Developed immersive VR training applications simulating real-world workplace situations and safety challenges.',
-      'Created interactive training modules covering hazard identification, firefighting, emergency response, defensive driving, and safe working procedures.',
-      'Contributed to employee training experiences for organizations including General Motors, Danone, Nestlé, Cairo Petroleum, Amazon, L\'Oréal Egypt, Weatherford, and Coca-Cola (Atlanta), among others.',
-      'Focused on making safety education more engaging through interactive simulations, realistic scenarios, and practical learning experiences.',
+      'Built interactive VR modules covering hazard identification, firefighting, emergency response, defensive driving, and safe working procedures.',
+      'Delivered scenario-based training experiences used in employee programs for major organizations.',
+      'Related simulation work includes VR Firefighting Training, VR Driving Simulation, and Hazard Hunt XR.',
     ],
-    organizations: [
-      'General Motors',
-      'Danone',
-      'Nestlé',
-      'Cairo Petroleum',
-      'Amazon',
-      "L'Oréal Egypt",
-      'Weatherford',
-      'Coca-Cola (Atlanta)',
-    ],
+    organizations: [...selectedClients],
     projectIds: ['firefighting', 'driving', 'hazard-hunt'],
   },
 ];

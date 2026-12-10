@@ -32,6 +32,7 @@ Paste inside the `projectEntries` array. Change every field that matters. Omit o
   period: 'March 2027',               // optional
   status: 'In progress',              // optional
   quote: 'Optional short line.',      // optional
+  clients: ['Acme Corp'],             // optional; verified client display names only
   summary: 'One or two sentences for cards and search.',
   description: [
     'Longer overview paragraph.',

@@ -64,6 +64,17 @@
 .proj-still.sm { width: 148px; height: 88px; flex: none; }
 .proj-row { display: flex; gap: 12px; align-items: center; }
 .proj-row p, .proj-feature p { margin: 6px 0; color: var(--muted); }
+.project-client {
+  margin: 4px 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--accent) 70%, var(--text));
+}
+.detail-head .project-client {
+  margin: 8px 0 0;
+  max-width: none;
+}
 .proj-row strong { display: block; }
 
 .detail-top {

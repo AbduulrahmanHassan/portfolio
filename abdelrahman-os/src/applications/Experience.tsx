@@ -30,7 +30,7 @@ export default function Experience() {
               ))}
               {(item.organizations ?? []).length > 0 && (
                 <div className="exp-orgs">
-                  <p className="kicker">Training programs involving</p>
+                  <p className="kicker">Selected clients</p>
                   <ul>
                     {item.organizations?.map((name) => (
                       <li key={name}>{name}</li>

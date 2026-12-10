@@ -157,7 +157,7 @@ export function createArchive(): FsNode {
         const points = (item.points ?? []).map((point) => `• ${point}`).join('\n');
         const orgs =
           (item.organizations ?? []).length > 0
-            ? `\n\nTraining programs involving:\n${(item.organizations ?? []).map((name) => `• ${name}`).join('\n')}`
+            ? `\n\nSelected clients:\n${(item.organizations ?? []).map((name) => `• ${name}`).join('\n')}`
             : '';
         return file(
           `exp-${item.id}`,

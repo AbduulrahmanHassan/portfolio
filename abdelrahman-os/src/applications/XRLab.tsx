@@ -54,6 +54,12 @@ export default function XRLab() {
           </header>
           <MediaStage project={active} />
           <dl className="xr-readout">
+            {active.clients.length > 0 && (
+              <div>
+                <dt>{active.clients.length === 1 ? 'Client' : 'Clients'}</dt>
+                <dd>{active.clients.join(' · ')}</dd>
+              </div>
+            )}
             {active.technologies[0] && (
               <div>
                 <dt>Engine</dt>

@@ -55,6 +55,11 @@ export type ProjectEntry = {
   videos?: ProjectVideoInput[];
   links?: ProjectLink[];
   quote?: string;
+  /**
+   * Verified client / “developed for” display names only.
+   * Leave empty when the relationship is not confirmed.
+   */
+  clients?: string[];
 };
 
 export type ProjectVideo =
@@ -103,6 +108,7 @@ export type Project = {
   video?: ProjectVideo;
   links: ProjectLink[];
   quote?: string;
+  clients: string[];
 };
 
 export type Skill = {

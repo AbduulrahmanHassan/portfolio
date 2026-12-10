@@ -46,6 +46,11 @@ export default function Projects() {
             <div>
               <p className="kicker">{featured.categories.map(categoryLabel).join(' · ')}</p>
               <h3>{featured.name}</h3>
+              {featured.clients.length > 0 && (
+                <p className="project-client">
+                  {featured.clients.length === 1 ? 'Client' : 'Clients'}: {featured.clients.join(' · ')}
+                </p>
+              )}
               {featured.showreelTitle && featured.showreelTitle !== featured.name && (
                 <p className="muted">Showreel title: {featured.showreelTitle}</p>
               )}
@@ -68,6 +73,11 @@ export default function Projects() {
               </div>
               <div>
                 <strong>{project.name}</strong>
+                {project.clients.length > 0 && (
+                  <p className="project-client">
+                    {project.clients.length === 1 ? 'Client' : 'Clients'}: {project.clients.join(' · ')}
+                  </p>
+                )}
                 <p>{project.summary}</p>
                 <small>{project.categories.map(categoryLabel).join(' · ')}</small>
               </div>
