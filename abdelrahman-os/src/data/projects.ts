@@ -266,6 +266,12 @@ export const projectEntries: ProjectEntry[] = [
     features: ['2D platforming', 'Run-to-fly movement', 'Sticky keyboard world'],
     thumbnail: '/assets/projects/stuck-shift/thumbnail.jpg',
     cover: '/assets/projects/stuck-shift/cover.jpg',
+    screenshots: [
+      { src: '/assets/projects/stuck-shift/screenshots/01.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/stuck-shift/screenshots/02.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/stuck-shift/screenshots/03.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/stuck-shift/screenshots/04.jpg', caption: 'Gameplay still.' },
+    ],
     videos: [
       {
         type: 'file',
@@ -291,6 +297,12 @@ export const projectEntries: ProjectEntry[] = [
     features: ['2D night driving', 'Street tipsters and fake directions', 'Unreliable passenger'],
     thumbnail: '/assets/projects/night-shift-taxi/thumbnail.jpg',
     cover: '/assets/projects/night-shift-taxi/cover.jpg',
+    screenshots: [
+      { src: '/assets/projects/night-shift-taxi/screenshots/01.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/night-shift-taxi/screenshots/02.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/night-shift-taxi/screenshots/03.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/night-shift-taxi/screenshots/04.jpg', caption: 'Gameplay still.' },
+    ],
     videos: [
       {
         type: 'file',
