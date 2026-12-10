@@ -90,8 +90,10 @@ export function validateContent(): void {
         checkAssetPath(entry.name, 'video poster', video.poster, 'image');
       } else if (video.type === 'vimeo') {
         if (!video.vimeoId?.trim()) fail(`project "${entry.name}" has a Vimeo video without a vimeoId.`);
+      } else if (video.type === 'youtube') {
+        if (!video.youtubeId?.trim()) fail(`project "${entry.name}" has a YouTube video without a youtubeId.`);
       } else {
-        fail(`project "${entry.name}" has a video whose type is not "file" or "vimeo".`);
+        fail(`project "${entry.name}" has a video whose type is not "file", "vimeo", or "youtube".`);
       }
     }
     for (const link of entry.links ?? []) {

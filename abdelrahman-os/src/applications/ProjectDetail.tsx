@@ -10,6 +10,7 @@ function footageLine(project: Project): string | null {
   const video = project.video;
   if (!video) return null;
   if (video.kind === 'file') return video.duration ? formatDuration(video.duration) : 'Video file';
+  if (video.kind === 'youtube') return video.duration ? formatDuration(video.duration) : 'YouTube';
   const parts = [video.duration ? formatDuration(video.duration) : '', video.uploaded ? `uploaded ${video.uploaded}` : ''].filter(Boolean);
   return parts.join(' · ') || 'Video';
 }

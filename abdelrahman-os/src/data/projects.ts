@@ -185,6 +185,22 @@ export const projectEntries: ProjectEntry[] = [
       'Focused on level design, puzzles, dialogue, and soundscape.',
     ],
     outcomes: ['Completed as a short VR title in under six days.'],
+    thumbnail: '/assets/projects/subject-null/thumbnail.jpg',
+    cover: '/assets/projects/subject-null/cover.jpg',
+    screenshots: [
+      { src: '/assets/projects/subject-null/screenshots/01.jpg', caption: 'SUBJECT NULL cover art.' },
+    ],
+    videos: [
+      {
+        type: 'youtube',
+        youtubeId: 'xhyxFllVVQY',
+        aspect: 16 / 9,
+      },
+    ],
+    links: [
+      { label: 'Watch on YouTube', href: 'https://www.youtube.com/watch?v=xhyxFllVVQY' },
+      { label: 'Play on itch.io', href: 'https://nightfuryexe.itch.io/subject-null' },
+    ],
   },
   {
     id: 'hazard-factory',
