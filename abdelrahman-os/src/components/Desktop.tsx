@@ -23,7 +23,7 @@ function packIcons(height: number, ids: string[]) {
 }
 
 export function Desktop() {
-  const { mode, settings, openApp, patchSettings, setMenu, menu, play, resetLayout } = useOs();
+  const { mode, settings, openApp, patchSettings, setMenu, menu, play, resetLayout, notify } = useOs();
   const [selected, setSelected] = useState<string | null>(null);
   const [size, setSize] = useState({ w: 1280, h: 720 });
   const brandClicks = useRef(0);
@@ -174,12 +174,8 @@ export function Desktop() {
           onClick={() => {
             brandClicks.current += 1;
             if (brandClicks.current === 5) {
-              patchSettings(
-                { companion: true },
-                settings.companion
-                  ? 'The pixel is already on the wallpaper.'
-                  : 'A pixel stayed on the wallpaper. It is not a credential.',
-              );
+              if (settings.companion) notify('Pixel is already on the desktop.');
+              else window.dispatchEvent(new Event('aos-pet-show'));
             }
           }}
         >

@@ -59,7 +59,6 @@ export function Wallpaper() {
       <span className="mote" style={{ left: '18%', top: '22%' }} />
       <span className="mote" style={{ left: '62%', top: '16%', animationDelay: '-4s' }} />
       <span className="mote" style={{ left: '78%', top: '38%', animationDelay: '-8s' }} />
-      <span className="pixel-pal" />
     </div>
   );
 }
