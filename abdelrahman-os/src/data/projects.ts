@@ -329,6 +329,21 @@ export const projectEntries: ProjectEntry[] = [
     features: ['2D action', 'Aim and throw', 'Abilities and timed chaos'],
     thumbnail: '/assets/projects/loadnexplode/thumbnail.jpg',
     cover: '/assets/projects/loadnexplode/cover.jpg',
+    screenshots: [
+      { src: '/assets/projects/loadnexplode/screenshots/01.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/loadnexplode/screenshots/02.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/loadnexplode/screenshots/03.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/loadnexplode/screenshots/04.jpg', caption: 'Gameplay still.' },
+    ],
+    videos: [
+      {
+        type: 'file',
+        src: '/assets/projects/loadnexplode/videos/gameplay.mp4',
+        poster: '/assets/projects/loadnexplode/cover.jpg',
+        duration: 87,
+        aspect: 16 / 9,
+      },
+    ],
     links: [{ label: 'Play on itch.io', href: 'https://sohilalaasar.itch.io/loadnexplode' }],
   },
 ];
