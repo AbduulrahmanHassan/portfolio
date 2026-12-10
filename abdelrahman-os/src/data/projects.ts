@@ -291,6 +291,15 @@ export const projectEntries: ProjectEntry[] = [
     features: ['2D night driving', 'Street tipsters and fake directions', 'Unreliable passenger'],
     thumbnail: '/assets/projects/night-shift-taxi/thumbnail.jpg',
     cover: '/assets/projects/night-shift-taxi/cover.jpg',
+    videos: [
+      {
+        type: 'file',
+        src: '/assets/projects/night-shift-taxi/videos/gameplay.mp4',
+        poster: '/assets/projects/night-shift-taxi/cover.jpg',
+        duration: 273,
+        aspect: 16 / 9,
+      },
+    ],
     links: [{ label: 'Play on itch.io', href: 'https://darkensoda.itch.io/night-shift-taxi' }],
   },
   {
