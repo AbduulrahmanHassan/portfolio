@@ -216,12 +216,15 @@ export const projectEntries: ProjectEntry[] = [
       'AI conversations in Arabic and English for selling fish',
       'Interactive shipbuilding',
     ],
-    // Add images under public/assets/projects/grand-theft-khashab/ then uncomment:
-    // thumbnail: '/assets/projects/grand-theft-khashab/thumbnail.jpg',
-    // cover: '/assets/projects/grand-theft-khashab/cover.jpg',
-    // screenshots: [
-    //   { src: '/assets/projects/grand-theft-khashab/screenshots/01.jpg', caption: 'Gameplay still.' },
-    // ],
+    thumbnail: '/assets/projects/grand-theft-khashab/thumbnail.jpg',
+    cover: '/assets/projects/grand-theft-khashab/cover.jpg',
+    screenshots: [
+      { src: '/assets/projects/grand-theft-khashab/screenshots/01.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/grand-theft-khashab/screenshots/02.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/grand-theft-khashab/screenshots/03.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/grand-theft-khashab/screenshots/04.jpg', caption: 'Gameplay still.' },
+      { src: '/assets/projects/grand-theft-khashab/screenshots/05.jpg', caption: 'Gameplay still.' },
+    ],
     videos: [
       {
         type: 'vimeo',
