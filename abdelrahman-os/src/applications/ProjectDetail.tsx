@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Lightbox, type GalleryImage } from '../components/Lightbox';
 import { MediaStage } from '../components/MediaStage';
-import { projectById } from '../content/catalog';
+import { projectById, timeline } from '../content/catalog';
 import type { Project } from '../data/types';
-import { useWindowScope } from '../os/OsContext';
+import { useOs, useWindowScope } from '../os/OsContext';
 import { categoryLabel, externalLink, formatDuration } from '../utils/format';
 
 function footageLine(project: Project): string | null {
@@ -16,8 +16,12 @@ function footageLine(project: Project): string | null {
 
 export default function ProjectDetail() {
   const { projectId } = useWindowScope();
+  const { openApp } = useOs();
   const project = projectById(projectId);
   const [openStill, setOpenStill] = useState<number | null>(null);
+  const relatedExperience = timeline.filter(
+    (item) => item.kind === 'Work' && (item.projectIds ?? []).includes(projectId ?? ''),
+  );
 
   if (!project) return <p className="app-error">This project is not in the archive.</p>;
 
@@ -147,6 +151,25 @@ export default function ProjectDetail() {
               </a>
             ))}
           </div>
+        </section>
+      )}
+      {relatedExperience.length > 0 && (
+        <section>
+          <h3>Related experience</h3>
+          {relatedExperience.map((item) => (
+            <article key={item.id}>
+              <p className="kicker">{item.period}</p>
+              <h4>
+                {item.title} · {item.organization}
+              </h4>
+              <p>{item.summary}</p>
+              <div className="link-row">
+                <button type="button" onClick={() => openApp('experience')}>
+                  Open Experience
+                </button>
+              </div>
+            </article>
+          ))}
         </section>
       )}
       {openStill !== null && (

@@ -46,9 +46,13 @@ export function StartMenu() {
   return (
     <div className="start-menu" role="dialog" aria-label="Start menu">
       <header className="start-head">
-        <div className="monogram" aria-hidden="true">
-          AH
-        </div>
+        {profile.photo ? (
+          <img className="start-photo" src={profile.photo} alt="" />
+        ) : (
+          <div className="monogram" aria-hidden="true">
+            AH
+          </div>
+        )}
         <div>
           <strong>{profile.displayName}</strong>
           <p>{profile.title}</p>

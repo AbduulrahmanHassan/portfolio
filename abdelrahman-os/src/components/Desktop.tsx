@@ -26,7 +26,10 @@ export function Desktop() {
   const brandClicks = useRef(0);
   const iconRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const visible = desktopOrder.filter((id) => !settings.hiddenIcons.includes(id));
+  const visible = desktopOrder.filter((id) => {
+    const app = appById(id);
+    return Boolean(app?.desktop) && !settings.hiddenIcons.includes(id);
+  });
 
   useEffect(() => {
     const element = document.getElementById('os-desktop');

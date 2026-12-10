@@ -172,11 +172,13 @@ Open `src/data/experience.ts` and copy the Action Training Academy object.
   place: 'Cairo, Egypt',
   summary: 'What the work was.',
   points: ['A detail you want under the summary.'],
+  organizations: ['Example Co'],
   projectIds: ['firefighting'],
 },
 ```
 
 `projectIds` are optional. They become buttons that open those projects.
+`organizations` is optional. It renders a clean name strip for training audiences or partners without inventing logos.
 
 ## Add education
 
