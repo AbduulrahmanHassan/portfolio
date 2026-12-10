@@ -3,8 +3,11 @@ import { useOs } from '../os/OsContext';
 
 export default function GameStudio() {
   const { openApp } = useOs();
-  const games = projectsIn('game');
-  const game = games.find((item) => item.featured) ?? games[0];
+  const games = [...projectsIn('game'), ...projectsIn('2d')].filter(
+    (project, index, list) => list.findIndex((item) => item.id === project.id) === index,
+  );
+  const twod = games.filter((project) => project.categories.includes('2d'));
+  const game = games.find((item) => item.featured) ?? games.find((item) => !item.categories.includes('2d')) ?? games[0];
   if (!game) {
     return (
       <div className="game app-scroll">
@@ -45,12 +48,24 @@ export default function GameStudio() {
             </ul>
           </>
         )}
-        {games.length > 1 && (
+        {twod.length > 0 && (
+          <>
+            <h3>2D games</h3>
+            <div className="link-row">
+              {twod.map((item) => (
+                <button key={item.id} type="button" onClick={() => openApp('project', item.id)}>
+                  {item.name}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {games.filter((item) => item.id !== game.id && !item.categories.includes('2d')).length > 0 && (
           <>
             <h3>Other games</h3>
             <div className="link-row">
               {games
-                .filter((item) => item.id !== game.id)
+                .filter((item) => item.id !== game.id && !item.categories.includes('2d'))
                 .map((item) => (
                   <button key={item.id} type="button" onClick={() => openApp('project', item.id)}>
                     {item.name}

@@ -27,7 +27,7 @@ Paste inside the `projectEntries` array. Change every field that matters. Omit o
   slug: 'space-runner',               // must match the folder name
   name: 'Space Runner',
   showreelTitle: 'SpaceRunner',       // optional alternate title
-  categories: ['game', 'xr'],         // xr | simulation | game | showreel
+  categories: ['game', '2d'],         // xr | simulation | game | 2d | showreel
   featured: false,                    // true = lead My Projects
   period: 'March 2027',               // optional
   status: 'In progress',              // optional

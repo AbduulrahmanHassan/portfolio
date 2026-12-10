@@ -78,6 +78,7 @@ export const categories: { id: CategoryId | 'all'; label: string }[] = [
   { id: 'xr', label: 'XR / VR' },
   { id: 'simulation', label: 'Simulations' },
   { id: 'game', label: 'Games' },
+  { id: '2d', label: '2D Games' },
   { id: 'showreel', label: 'Showreel' },
 ];
 

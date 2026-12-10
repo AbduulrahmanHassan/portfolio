@@ -42,7 +42,13 @@ export function createArchive(): FsNode {
       `${project.name}.record`,
       project.summary,
       { type: 'project', projectId: project.id },
-      project.categories.includes('game') ? 'Game' : project.categories.includes('simulation') ? 'Simulation' : 'Showreel',
+      project.categories.includes('2d')
+        ? '2D'
+        : project.categories.includes('game')
+          ? 'Game'
+          : project.categories.includes('simulation')
+            ? 'Simulation'
+            : 'Showreel',
     ),
   );
 
@@ -79,14 +85,29 @@ export function createArchive(): FsNode {
       'games-folder',
       'Game Development',
       projects
-        .filter((project) => project.categories.includes('game') || /gameplay/i.test(project.summary))
+        .filter((project) => project.categories.includes('game') || project.categories.includes('2d') || /gameplay/i.test(project.summary))
         .map((project) =>
           file(
             `game-${project.id}`,
             `${project.name}.record`,
             project.summary,
             { type: 'project', projectId: project.id },
-            project.categories.includes('game') ? 'Game' : 'Related',
+            project.categories.includes('2d') ? '2D' : project.categories.includes('game') ? 'Game' : 'Related',
+          ),
+        ),
+    ),
+    folder(
+      '2d-folder',
+      '2D Games',
+      projects
+        .filter((project) => project.categories.includes('2d'))
+        .map((project) =>
+          file(
+            `2d-${project.id}`,
+            `${project.name}.record`,
+            project.summary,
+            { type: 'project', projectId: project.id },
+            '2D',
           ),
         ),
     ),

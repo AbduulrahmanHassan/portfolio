@@ -101,6 +101,7 @@ export function runCommand(raw: string, settings: Settings, now: Date): CommandR
         info('  projects             list the archive'),
         info('  projects --xr        XR records'),
         info('  projects --games     game records'),
+        info('  projects --2d        2D game records'),
         info('  projects --showreel  showreel videos'),
         info('  skills               skills by group'),
         info('  experience           work and education'),
@@ -128,8 +129,9 @@ export function runCommand(raw: string, settings: Settings, now: Date): CommandR
       if (!flag) return result(listProjects());
       if (flag === '--xr') return result(listProjects('xr'));
       if (flag === '--games') return result(listProjects('game'));
+      if (flag === '--2d') return result(listProjects('2d'));
       if (flag === '--showreel') return result(listProjects('showreel'));
-      return result([err(`Unknown filter ${flag}. Try --xr, --games, or --showreel.`)]);
+      return result([err(`Unknown filter ${flag}. Try --xr, --games, --2d, or --showreel.`)]);
     }
     case 'skills':
       return result(

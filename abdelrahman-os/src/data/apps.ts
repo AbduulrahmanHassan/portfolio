@@ -58,7 +58,7 @@ export const apps: AppMeta[] = [
     title: 'Game Studio',
     desktopLabel: 'Game Studio',
     blurb: 'Game development work, centered on SUBJECT NULL.',
-    keywords: ['game', 'subject null', 'gameplay'],
+    keywords: ['game', 'subject null', 'gameplay', '2d', 'itch'],
     group: 'Portfolio',
     pinned: false,
     listed: true,
