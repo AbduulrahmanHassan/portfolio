@@ -1,4 +1,4 @@
 export const resume = {
-  fileName: 'Abdelrhman_Hassan_Mahmoud_CV.pdf',
-  url: '/assets/resume/Abdelrhman_Hassan_Mahmoud_CV.pdf',
+  fileName: 'Abdelrahman_Hassan_CV.pdf',
+  url: '/assets/resume/Abdelrahman_Hassan_CV.pdf',
 };
