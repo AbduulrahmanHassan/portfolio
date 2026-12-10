@@ -89,6 +89,11 @@ export const projectEntries: ProjectEntry[] = [
         src: '/assets/projects/vr-driving/screenshots/01.jpg',
         caption: 'Map selection screen from the driving simulation.',
       },
+      { src: '/assets/projects/vr-driving/screenshots/02.jpg', caption: 'Driving simulation still.' },
+      { src: '/assets/projects/vr-driving/screenshots/03.jpg', caption: 'Driving simulation still.' },
+      { src: '/assets/projects/vr-driving/screenshots/04.jpg', caption: 'Driving simulation still.' },
+      { src: '/assets/projects/vr-driving/screenshots/05.jpg', caption: 'Driving simulation still.' },
+      { src: '/assets/projects/vr-driving/screenshots/06.jpg', caption: 'Driving simulation still.' },
     ],
     videos: [
       {
@@ -226,6 +231,13 @@ export const projectEntries: ProjectEntry[] = [
       { src: '/assets/projects/grand-theft-khashab/screenshots/05.jpg', caption: 'Gameplay still.' },
     ],
     videos: [
+      {
+        type: 'file',
+        src: '/assets/projects/grand-theft-khashab/videos/gameplay.mp4',
+        poster: '/assets/projects/grand-theft-khashab/cover.jpg',
+        duration: 42,
+        aspect: 16 / 9,
+      },
       {
         type: 'vimeo',
         vimeoId: '1254215999',
