@@ -61,67 +61,15 @@ Leave `photo` as `''` to keep the AH monogram. The path must start with `/assets
 
 ## Add a project
 
-1. Create a folder named with the project slug:
+Use the copy-paste guide in **`docs/NEW_PROJECT_TEMPLATE.md`**.
 
-`public/assets/projects/my-new-project/`
+Short version:
 
-2. Add the pictures you have:
+1. Create `public/assets/projects/<slug>/` with thumbnail, cover, screenshots, and optional videos.
+2. Copy a full example object into `src/data/projects.ts` (`id` and `slug` must be unique; `slug` matches the folder).
+3. Save and refresh. My Projects, My Computer, XR Laboratory, Game Studio, Art Studio, search, and project detail pages update from that single entry.
 
-- `thumbnail.jpg` — small preview
-- `cover.jpg` — larger still
-- `screenshots/01.jpg` — extra stills
-- `videos/gameplay.mp4` — only if the video file is yours, not a Vimeo link
-
-3. Open `src/data/projects.ts`.
-4. Copy the `vr-driving` object (or any other) and paste a new object inside `projectEntries`.
-5. Change the fields. `id` and `slug` must be new. `slug` is lowercase words with hyphens, matching the folder name.
-
-```ts
-{
-  id: 'my-new-project',
-  slug: 'my-new-project',
-  name: 'My New Project',
-  categories: ['game'],
-  summary: 'One or two sentences.',
-  description: ['A longer paragraph.', 'Another paragraph if you want one.'],
-  role: 'What you did.',
-  technologies: ['Unity', 'C#'],
-  features: ['A feature you can actually describe'],
-  thumbnail: '/assets/projects/my-new-project/thumbnail.jpg',
-  cover: '/assets/projects/my-new-project/cover.jpg',
-  screenshots: [
-    { src: '/assets/projects/my-new-project/screenshots/01.jpg', caption: 'What the still shows.' },
-  ],
-  videos: [
-    { type: 'file', src: '/assets/projects/my-new-project/videos/gameplay.mp4' },
-  ],
-  links: [{ label: 'Play', href: 'https://example.com' }],
-},
-```
-
-You can omit any field except `id`, `name`, and `slug`. Empty sections are not shown.
-
-`categories` can include `xr`, `simulation`, `game`, and `showreel`. A project can have more than one. That is what places it in My Projects filters, XR Laboratory, Game Studio, and the terminal commands `projects --xr`, `projects --games`, and `projects --showreel`.
-
-Set `featured: true` if it should lead the project list.
-
-A Vimeo video looks like the firefighting entry:
-
-```ts
-videos: [
-  {
-    type: 'vimeo',
-    vimeoId: '1227961050',
-    hash: 'b440cd221d',
-    duration: 275,
-    aspect: 426 / 240,
-    uploaded: '18 Sep 2026',
-  },
-],
-links: [{ label: 'Watch on Vimeo', href: 'https://vimeo.com/1227961050/b440cd221d' }],
-```
-
-6. Save and refresh. The project is then in My Projects, My Computer, search, and the terminal. XR Laboratory and Game Studio pick it up from `categories`.
+`categories` can include `xr`, `simulation`, `game`, and `showreel`. Set `featured: true` to lead My Projects. Omit fields you do not have — empty sections stay hidden.
 
 ## Remove a project
 
@@ -149,9 +97,11 @@ Put `gameplay.mp4` or `gameplay.webm` in `public/assets/projects/<slug>/videos/`
 
 ## Update skills
 
-Open `src/data/skills.ts`. Each skill has a `name`, a `group`, a `note`, and optional `projectIds`.
+Open `src/data/skills.ts`. Each skill has a `name`, a `group`, an optional professional `note`, and optional `projectIds`.
 
 Groups already used: `Programming`, `Game development`, `XR tools`, `Languages`, `Personal skills`.
+
+Keep notes visitor-facing. Do not mention resumes, sources, or missing data.
 
 To connect a skill to a project, add the project’s `id` (not the slug) to `projectIds`:
 

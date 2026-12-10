@@ -37,7 +37,7 @@ export default function Projects() {
         })}
       </aside>
       <div className="proj-main">
-        {!featured && <p className="muted">Nothing in this category is archived.</p>}
+        {!featured && <p className="muted">No projects in this category yet.</p>}
         {featured && (
           <button type="button" className="proj-feature" onClick={() => openApp('project', featured.id)}>
             <div className="proj-still">
@@ -50,11 +50,13 @@ export default function Projects() {
                 <p className="muted">Showreel title: {featured.showreelTitle}</p>
               )}
               <p>{featured.summary}</p>
-              <ul className="chips">
-                {(featured.technologies.length ? featured.technologies : ['Tools not stated']).map((tech) => (
-                  <li key={tech}>{tech}</li>
-                ))}
-              </ul>
+              {featured.technologies.length > 0 && (
+                <ul className="chips">
+                  {featured.technologies.map((tech) => (
+                    <li key={tech}>{tech}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           </button>
         )}
@@ -62,7 +64,7 @@ export default function Projects() {
           {rest.map((project) => (
             <button key={project.id} type="button" className="proj-row" onClick={() => openApp('project', project.id)}>
               <div className="proj-still sm">
-                {project.thumbnail ? <img src={project.thumbnail} alt="" /> : <span>No still</span>}
+                {project.thumbnail ? <img src={project.thumbnail} alt="" /> : <span>{project.name}</span>}
               </div>
               <div>
                 <strong>{project.name}</strong>

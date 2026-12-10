@@ -19,7 +19,7 @@ export default function About() {
         <p className="muted">{profile.siteRole}</p>
         <dl>
           <div>
-            <dt>Resume name</dt>
+            <dt>Full name</dt>
             <dd>{profile.resumeName}</dd>
           </div>
           <div>
@@ -35,11 +35,8 @@ export default function About() {
             <dd>{profile.birth}</dd>
           </div>
           <div>
-            <dt>Status</dt>
-            <dd>
-              {profile.status}
-              <small>{profile.statusNote}</small>
-            </dd>
+            <dt>{profile.statusLabel || 'Status'}</dt>
+            <dd>{profile.status}</dd>
           </div>
         </dl>
       </aside>
@@ -73,14 +70,7 @@ export default function About() {
             {profile.interests.map((interest) => (
               <li key={interest}>{interest}</li>
             ))}
-            <li>Unity</li>
-            <li>C#</li>
-            <li>Vuforia</li>
           </ul>
-          <p className="muted">
-            Interests come from the portfolio introduction. Unity, C#, and Vuforia are named in the biography or on the
-            project entries.
-          </p>
         </section>
       </div>
     </div>

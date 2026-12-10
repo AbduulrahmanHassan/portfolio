@@ -210,16 +210,15 @@ export function runCommand(raw: string, settings: Settings, now: Date): CommandR
       return result(
         [
           out(subjectNullLine),
-          info('A line from the SUBJECT NULL resume text.'),
-          info('Signal wallpaper unlocked. It is a theme, not a credential.'),
+          info('SUBJECT NULL · Signal wallpaper unlocked.'),
         ],
         [{ type: 'unlock-signal' }],
       );
     case 'factory':
       return result(
         [
-          out('HazardFactory is a showreel video with no written brief in the archive.'),
-          info('Opening the video record.'),
+          out('Opening HazardFactory.'),
+          info('Showreel video.'),
         ],
         [{ type: 'open', appId: 'project', projectId: 'hazard-factory' }],
       );

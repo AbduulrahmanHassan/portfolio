@@ -51,7 +51,7 @@ export function createArchive(): FsNode {
       file(
         'identity',
         'identity.txt',
-        `${profile.displayName}\nResume name: ${profile.resumeName}\n${profile.title}\n${profile.siteRole}\n${profile.location}\n${profile.nationality}\nBorn ${profile.birth}\n${profile.status}`,
+        `${profile.displayName}\n${profile.resumeName}\n${profile.title}\n${profile.siteRole}\n${profile.location}\n${profile.nationality}\nBorn ${profile.birth}\n${profile.statusLabel}: ${profile.status}`,
         { type: 'app', appId: 'about' },
         'Profile',
       ),
@@ -69,7 +69,7 @@ export function createArchive(): FsNode {
       file(
         'interests',
         'interests.txt',
-        `Interests named in the portfolio introduction:\n${profile.interests.map((item) => `• ${item}`).join('\n')}`,
+        profile.interests.map((item) => `• ${item}`).join('\n'),
         { type: 'app', appId: 'about' },
         'Interests',
       ),
@@ -86,7 +86,7 @@ export function createArchive(): FsNode {
             `${project.name}.record`,
             project.summary,
             { type: 'project', projectId: project.id },
-            project.categories.includes('game') ? 'Game' : 'Gameplay note',
+            project.categories.includes('game') ? 'Game' : 'Related',
           ),
         ),
     ),
@@ -109,7 +109,7 @@ export function createArchive(): FsNode {
       file(
         'art-readme',
         'read-me.txt',
-        'No standalone illustrations, pixel art, 3D model files, or graphic design files are stored in this portfolio. Game art and 3D design are named as interests in the introduction. Behance is the external portfolio link. Stills in Art Studio are frames from the showreel videos.',
+        'Showreel stills from project videos. External art lives on Behance.',
         { type: 'app', appId: 'art' },
         'Note',
       ),
@@ -177,14 +177,14 @@ export function createArchive(): FsNode {
             file(
               'certificates-readme',
               'read-me.txt',
-              'No certificate files are included in this portfolio archive. Add them in src/data/certificates.ts. Education records are in Personal Information and in Experience.',
+              'No certificates on file yet. Education records are in Personal Information and Experience.',
               { type: 'app', appId: 'experience' },
               'Note',
             ),
           ],
     ),
     folder('resume-folder', 'Resume', [
-      file('resume-file', resume.fileName, 'Resume PDF included with the portfolio.', { type: 'resume' }, 'PDF'),
+      file('resume-file', resume.fileName, `${profile.displayName} — resume PDF.`, { type: 'resume' }, 'PDF'),
     ]),
     folder('contact-folder', 'Contact', [
       ...socials.emails.map((email) =>

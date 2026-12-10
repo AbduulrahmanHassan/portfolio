@@ -7,14 +7,17 @@ import { desktopRect } from '../os/bounds';
 import { cx } from '../utils/format';
 import { Glyph } from './Icons';
 
+/** Row-major two-column grid so paired icons (e.g. Experience | Contact) sit side by side. */
 function packIcons(height: number, ids: string[]) {
-  const perColumn = Math.ceil(ids.length / 2);
-  const rowH = Math.max(74, Math.min(98, Math.floor((height - 20) / Math.max(perColumn, 1))));
+  const columns = 2;
+  const rows = Math.max(1, Math.ceil(ids.length / columns));
+  const colW = 128;
+  const rowH = Math.max(86, Math.min(104, Math.floor((height - 28) / rows)));
   const positions: Record<string, { x: number; y: number }> = {};
   ids.forEach((id, index) => {
-    const column = index < perColumn ? 0 : 1;
-    const row = index < perColumn ? index : index - perColumn;
-    positions[id] = { x: 12 + column * 112, y: 12 + row * rowH };
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    positions[id] = { x: 14 + column * colW, y: 14 + row * rowH };
   });
   return positions;
 }
@@ -50,8 +53,8 @@ export function Desktop() {
     const saved = settings.customLayout ? settings.iconPositions[id] : undefined;
     const base = saved ?? defaults[id] ?? { x: 16, y: 16 };
     return {
-      x: Math.min(Math.max(8, base.x), Math.max(8, size.w - 104)),
-      y: Math.min(Math.max(8, base.y), Math.max(8, size.h - 90)),
+      x: Math.min(Math.max(8, base.x), Math.max(8, size.w - 120)),
+      y: Math.min(Math.max(8, base.y), Math.max(8, size.h - 100)),
     };
   }
 

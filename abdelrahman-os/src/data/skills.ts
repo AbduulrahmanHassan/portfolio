@@ -1,22 +1,16 @@
 import type { Skill } from './types';
 
-const resume = 'Resume' as const;
-const biography = 'Biography' as const;
-
 let skillSerial = 0;
 
-function listed(name: string, group: string, projectIds: string[] = [], source: Skill['source'] = resume): Skill {
+function listed(name: string, group: string, projectIds: string[] = [], note = ''): Skill {
   skillSerial += 1;
   const slug = `${group}-${name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const linked = projectIds.length
-    ? ' The linked records are the portfolio projects whose write-ups connect to this skill.'
-    : ' No project write-up in this archive describes it in use.';
   return {
     id: `${slug}-${skillSerial}`,
     name,
     group,
-    source,
-    note: `Listed under ${group} on the resume.${linked}`,
+    source: 'Resume',
+    note,
     projectIds,
   };
 }
@@ -33,7 +27,7 @@ export const skillGroups = [
 ] as const;
 
 export const skills: Skill[] = [
-  listed('C#', 'Programming', unityProjects),
+  listed('C#', 'Programming', unityProjects, 'Primary language for Unity gameplay and XR systems.'),
   listed('C++', 'Programming'),
   listed('Object-Oriented Programming (OOP)', 'Programming'),
   listed('Design Patterns', 'Programming'),
@@ -56,32 +50,32 @@ export const skills: Skill[] = [
     id: 'unity',
     name: 'Unity',
     group: 'XR tools',
-    source: biography,
-    note: 'Named in the biography and listed with C# on the resume project entries for the VR simulations and SUBJECT NULL.',
+    source: 'Biography',
+    note: 'Main engine for VR training simulations and game prototypes.',
     projectIds: unityProjects,
   },
   {
     id: 'vuforia',
     name: 'Vuforia',
     group: 'XR tools',
-    source: biography,
-    note: 'The biography names Vuforia as a tool for integrating real-world interactions. No project write-up assigns it to a specific title.',
+    source: 'Biography',
+    note: 'Used for real-world interaction and AR integration.',
     projectIds: [],
   },
   {
     id: 'ar-vr',
     name: 'AR / VR applications',
     group: 'XR tools',
-    source: biography,
-    note: 'The biography describes hands-on work building interactive AR/VR applications, scenario-based experiences, and real-time environments.',
+    source: 'Biography',
+    note: 'Interactive AR/VR applications, scenario-based experiences, and real-time environments.',
     projectIds: unityProjects,
   },
   {
     id: 'interaction-flows',
     name: 'Animation and interaction flows',
     group: 'XR tools',
-    source: biography,
-    note: 'The biography says he implements animations and user interaction flows. Individual project notes do not break that work out further.',
+    source: 'Biography',
+    note: 'User interaction flows and animation support for immersive experiences.',
     projectIds: [],
   },
 
@@ -89,16 +83,16 @@ export const skills: Skill[] = [
     id: 'arabic',
     name: 'Arabic',
     group: 'Languages',
-    source: resume,
-    note: 'Native. Listed on the resume.',
+    source: 'Resume',
+    note: 'Native.',
     projectIds: [],
   },
   {
     id: 'english',
     name: 'English',
     group: 'Languages',
-    source: resume,
-    note: 'Good. Listed on the resume.',
+    source: 'Resume',
+    note: 'Good.',
     projectIds: [],
   },
 

@@ -2,8 +2,11 @@ import { portfolioConfig } from '../data/portfolio.config';
 import { wallpapers } from '../data/wallpapers';
 import type { Settings, WallpaperFit } from '../data/types';
 
-export const SETTINGS_KEY = 'aos-settings-v1';
+export const SETTINGS_KEY = 'aos-settings-v2';
+const LEGACY_SETTINGS_KEY = 'aos-settings-v1';
 export const BOOT_KEY = 'aos-booted';
+/** Bump when default desktop packing or icon set changes. */
+export const LAYOUT_REVISION = 2;
 
 const FITS = new Set<WallpaperFit>(['fill', 'fit', 'stretch', 'center', 'tile']);
 
@@ -23,6 +26,7 @@ export const defaultSettings: Settings = {
   hiddenIcons: [],
   iconPositions: {},
   customLayout: false,
+  layoutRevision: LAYOUT_REVISION,
   signalUnlocked: false,
   seenHint: false,
   companion: false,
@@ -76,19 +80,32 @@ export function normalizeSettings(input: Legacy | null | undefined): Settings {
   if (next.motion !== 'system' && next.motion !== 'full' && next.motion !== 'reduced') next.motion = 'system';
   next.sound = raw.sound === true;
   next.hiddenIcons = Array.isArray(raw.hiddenIcons) ? raw.hiddenIcons.filter((id) => typeof id === 'string') : [];
-  next.iconPositions = raw.iconPositions && typeof raw.iconPositions === 'object' ? raw.iconPositions : {};
+  next.iconPositions = raw.iconPositions && typeof raw.iconPositions === 'object' ? { ...raw.iconPositions } : {};
   next.customLayout = raw.customLayout === true;
   next.signalUnlocked = raw.signalUnlocked === true;
   next.seenHint = raw.seenHint === true;
   next.companion = raw.companion === true;
+
+  const revision = typeof raw.layoutRevision === 'number' ? raw.layoutRevision : 0;
+  if (revision < LAYOUT_REVISION) {
+    next.iconPositions = {};
+    next.customLayout = false;
+    next.layoutRevision = LAYOUT_REVISION;
+  } else {
+    next.layoutRevision = LAYOUT_REVISION;
+  }
+
   return next;
 }
 
 export function loadSettings(): Settings {
   try {
-    const raw = localStorage.getItem(SETTINGS_KEY);
+    const raw = localStorage.getItem(SETTINGS_KEY) ?? localStorage.getItem(LEGACY_SETTINGS_KEY);
     if (!raw) return defaultSettings;
-    return normalizeSettings(JSON.parse(raw) as Legacy);
+    const normalized = normalizeSettings(JSON.parse(raw) as Legacy);
+    saveSettings(normalized);
+    if (localStorage.getItem(LEGACY_SETTINGS_KEY)) localStorage.removeItem(LEGACY_SETTINGS_KEY);
+    return normalized;
   } catch {
     return defaultSettings;
   }

@@ -44,10 +44,9 @@ export default function Skills() {
       </div>
       {selected && (
         <aside className="skills-detail">
-          <p className="kicker">{selected.source}</p>
+          <p className="kicker">{selected.group}</p>
           <h3>{selected.name}</h3>
-          <p>{selected.note}</p>
-          <p className="muted">No proficiency percentages are listed in the source, so none are shown here.</p>
+          {selected.note ? <p>{selected.note}</p> : null}
           {selected.projectIds.length > 0 && (
             <div className="link-row">
               {selected.projectIds.map((id) => {
