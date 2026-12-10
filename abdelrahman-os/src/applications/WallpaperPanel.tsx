@@ -11,7 +11,7 @@ type Draft =
 
 const fits: { id: WallpaperFit; label: string }[] = [
   { id: 'fill', label: 'Fill screen' },
-  { id: 'fit', label: 'Fit image' },
+  { id: 'fit', label: 'Show full image' },
   { id: 'stretch', label: 'Stretch' },
   { id: 'center', label: 'Center' },
   { id: 'tile', label: 'Tile' },
@@ -80,7 +80,20 @@ export function WallpaperPanel() {
       return;
     }
     const url = URL.createObjectURL(file);
-    setDraft({ kind: 'upload', file, url, name: file.name, display: { ...currentDisplay(settings), fit: 'fill' } });
+    setDraft({
+      kind: 'upload',
+      file,
+      url,
+      name: file.name,
+      // Normal desktop wallpapers should cover the screen and stay centered.
+      display: {
+        ...currentDisplay(settings),
+        fit: 'fill',
+        focusX: 50,
+        focusY: 50,
+        blur: 0,
+      },
+    });
   }
 
   async function applyDraft() {
@@ -169,8 +182,15 @@ export function WallpaperPanel() {
             src={previewSrc}
             alt=""
             style={{
+              width: '100%',
+              height: '100%',
+              maxWidth: 'none',
+              maxHeight: 'none',
               objectFit: previewDisplay.fit === 'stretch' ? 'fill' : previewDisplay.fit === 'fill' ? 'cover' : 'contain',
-              objectPosition: `${previewDisplay.focusX}% ${previewDisplay.focusY}%`,
+              objectPosition:
+                previewDisplay.fit === 'fit' || previewDisplay.fit === 'center'
+                  ? 'center'
+                  : `${previewDisplay.focusX}% ${previewDisplay.focusY}%`,
               filter: `brightness(${previewDisplay.brightness}%) blur(${previewDisplay.blur}px)`,
             }}
           />
