@@ -1,7 +1,6 @@
-import { selectedClients } from './clients';
 import type { ExperienceEntry } from './schema';
 
-export { selectedClients };
+export { selectedClients } from './clients';
 
 export const experience: ExperienceEntry[] = [
   {
@@ -17,7 +16,6 @@ export const experience: ExperienceEntry[] = [
       'Delivered scenario-based training experiences used in employee programs for major organizations.',
       'Related simulation work includes VR Firefighting Training, VR Driving Simulation, Hazard Hunt XR, and HazardFactory.',
     ],
-    organizations: [...selectedClients],
     projectIds: ['firefighting', 'driving', 'hazard-hunt', 'hazard-factory'],
   },
 ];
