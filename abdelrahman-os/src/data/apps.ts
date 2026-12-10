@@ -5,8 +5,8 @@ export const apps: AppMeta[] = [
     id: 'computer',
     title: 'My Computer',
     desktopLabel: 'My Computer',
-    blurb: 'Browse the portfolio archive as folders and files.',
-    keywords: ['files', 'folders', 'explorer', 'archive'],
+    blurb: 'Browse portfolio folders and files.',
+    keywords: ['files', 'folders', 'explorer'],
     group: 'System',
     pinned: false,
     listed: true,
@@ -31,7 +31,7 @@ export const apps: AppMeta[] = [
     id: 'projects',
     title: 'My Projects',
     desktopLabel: 'My Projects',
-    blurb: 'The project archive, with filters and full records.',
+    blurb: 'Project list with filters and full records.',
     keywords: ['portfolio', 'work', 'showreel', 'simulations'],
     group: 'Portfolio',
     pinned: true,
@@ -58,7 +58,7 @@ export const apps: AppMeta[] = [
     title: 'Game Studio',
     desktopLabel: 'Game Studio',
     blurb: 'Game development work, centered on SUBJECT NULL.',
-    keywords: ['game', 'subject null', 'gameplay'],
+    keywords: ['game', 'subject null', 'gameplay', '2d', 'itch'],
     group: 'Portfolio',
     pinned: false,
     listed: true,
@@ -83,7 +83,7 @@ export const apps: AppMeta[] = [
     id: 'experience',
     title: 'Experience',
     desktopLabel: 'Experience',
-    blurb: 'Work and education from the resume.',
+    blurb: 'Work history and education.',
     keywords: ['job', 'academy', 'iti', 'career', 'training'],
     group: 'Portfolio',
     pinned: false,
@@ -135,7 +135,7 @@ export const apps: AppMeta[] = [
     id: 'terminal',
     title: 'Terminal',
     desktopLabel: 'Terminal',
-    blurb: 'Query the same archive from a command line.',
+    blurb: 'Query portfolio content from a command line.',
     keywords: ['commands', 'shell', 'help', 'neofetch'],
     group: 'System',
     pinned: false,
@@ -185,15 +185,18 @@ export const apps: AppMeta[] = [
   },
 ];
 
-/** Keep the desktop short for clients: core portfolio apps only. Studio tools stay in Start. */
+/**
+ * Keep the desktop short for clients: core portfolio apps only.
+ * Studio tools stay in Start. Order is row-major pairs so Experience sits left of Contact.
+ */
 export const desktopOrder: AppId[] = [
   'computer',
   'about',
   'projects',
-  'experience',
   'skills',
-  'resume',
+  'experience',
   'contact',
+  'resume',
 ];
 
 export function appById(id: string): AppMeta | undefined {

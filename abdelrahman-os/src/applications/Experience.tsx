@@ -9,7 +9,7 @@ export default function Experience() {
         <p className="kicker">Dossier</p>
         <h3>{profile.displayName}</h3>
         <p>
-          {profile.location}. Status on the resume: {profile.status}. {profile.statusNote}
+          {profile.location} · {profile.statusLabel}: {profile.status}
         </p>
       </header>
       <ol className="exp-timeline">
@@ -36,9 +36,6 @@ export default function Experience() {
                       <li key={name}>{name}</li>
                     ))}
                   </ul>
-                  <p className="muted">
-                    These organizations appear as employee training audiences for the work, not as employers.
-                  </p>
                 </div>
               )}
               {(item.projectIds ?? []).length > 0 && (

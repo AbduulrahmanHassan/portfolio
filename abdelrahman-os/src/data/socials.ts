@@ -4,13 +4,13 @@ export const socials = {
       label: 'Email',
       value: 'abdalrahmanhassan13@gmail.com',
       href: 'mailto:abdalrahmanhassan13@gmail.com',
-      source: 'Contact hub',
+      source: 'Primary',
     },
     {
-      label: 'Email on resume',
+      label: 'Alternate email',
       value: 'abdelrahmanhassan11@gmail.com',
       href: 'mailto:abdelrahmanhassan11@gmail.com',
-      source: 'Resume',
+      source: 'Alternate',
     },
   ],
   phone: {

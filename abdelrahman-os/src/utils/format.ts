@@ -16,6 +16,8 @@ export function categoryLabel(id: string): string {
       return 'Simulation';
     case 'game':
       return 'Game';
+    case '2d':
+      return '2D';
     case 'showreel':
       return 'Showreel';
     default:

@@ -6,7 +6,9 @@ export default function Resume() {
       <div className="resume-bar">
         <div>
           <strong>{resume.fileName}</strong>
-          <p className="muted">The resume shipped with the portfolio. Name on the file: {profile.resumeName}.</p>
+          <p className="muted">
+            {profile.displayName} · {profile.title}
+          </p>
         </div>
         <a className="text-btn" href={resume.url} download={resume.fileName}>
           Download

@@ -7,10 +7,8 @@ export const education: EducationEntry[] = [
     organization: 'Information Technology Institute (ITI)',
     period: 'October 2025 – September 2026',
     place: 'Smart Village, Egypt',
-    summary: 'Diploma listed on the resume.',
-    points: [
-      'SUBJECT NULL is dated February 2026, inside this period. The resume does not explicitly call the game a course assignment.',
-    ],
+    summary: 'Diploma program focused on interactive media, game development, and immersive experiences.',
+    points: ['Built SUBJECT NULL with a team during this period.'],
     projectIds: ['subject-null'],
   },
   {
@@ -19,6 +17,6 @@ export const education: EducationEntry[] = [
     organization: 'El Shorouk Academy',
     period: '2020 – 2025',
     place: 'Cairo, Egypt',
-    summary: 'Grade listed on the resume: Fair.',
+    summary: 'Bachelor of Communication and Computer Engineering. Grade: Fair.',
   },
 ];

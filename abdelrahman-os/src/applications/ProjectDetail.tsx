@@ -23,7 +23,7 @@ export default function ProjectDetail() {
     (item) => item.kind === 'Work' && (item.projectIds ?? []).includes(projectId ?? ''),
   );
 
-  if (!project) return <p className="app-error">This project is not in the archive.</p>;
+  if (!project) return <p className="app-error">This project could not be found.</p>;
 
   const still: GalleryImage[] = (project.screenshots.length ? project.screenshots : project.thumbnail ? [{ src: project.thumbnail, caption: project.footage[0] }] : []).map(
     (shot) => ({
@@ -40,7 +40,7 @@ export default function ProjectDetail() {
           <MediaStage project={project} />
         ) : (
           <div className="detail-poster">
-            <p className="kicker">No still or video in the archive</p>
+            <p className="kicker">Project overview</p>
             <h3>{project.name}</h3>
             <p>{project.quote || project.summary}</p>
           </div>

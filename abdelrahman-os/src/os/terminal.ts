@@ -101,6 +101,7 @@ export function runCommand(raw: string, settings: Settings, now: Date): CommandR
         info('  projects             list the archive'),
         info('  projects --xr        XR records'),
         info('  projects --games     game records'),
+        info('  projects --2d        2D game records'),
         info('  projects --showreel  showreel videos'),
         info('  skills               skills by group'),
         info('  experience           work and education'),
@@ -128,8 +129,9 @@ export function runCommand(raw: string, settings: Settings, now: Date): CommandR
       if (!flag) return result(listProjects());
       if (flag === '--xr') return result(listProjects('xr'));
       if (flag === '--games') return result(listProjects('game'));
+      if (flag === '--2d') return result(listProjects('2d'));
       if (flag === '--showreel') return result(listProjects('showreel'));
-      return result([err(`Unknown filter ${flag}. Try --xr, --games, or --showreel.`)]);
+      return result([err(`Unknown filter ${flag}. Try --xr, --games, --2d, or --showreel.`)]);
     }
     case 'skills':
       return result(
@@ -210,16 +212,15 @@ export function runCommand(raw: string, settings: Settings, now: Date): CommandR
       return result(
         [
           out(subjectNullLine),
-          info('A line from the SUBJECT NULL resume text.'),
-          info('Signal wallpaper unlocked. It is a theme, not a credential.'),
+          info('SUBJECT NULL · Signal wallpaper unlocked.'),
         ],
         [{ type: 'unlock-signal' }],
       );
     case 'factory':
       return result(
         [
-          out('HazardFactory is a showreel video with no written brief in the archive.'),
-          info('Opening the video record.'),
+          out('Opening HazardFactory.'),
+          info('Showreel video.'),
         ],
         [{ type: 'open', appId: 'project', projectId: 'hazard-factory' }],
       );

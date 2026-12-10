@@ -1,4 +1,4 @@
-export type CategoryId = 'xr' | 'simulation' | 'game' | 'showreel';
+export type CategoryId = 'xr' | 'simulation' | 'game' | '2d' | 'showreel';
 
 export type ProjectLink = { label: string; href: string };
 

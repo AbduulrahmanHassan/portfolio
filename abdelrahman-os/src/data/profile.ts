@@ -15,9 +15,19 @@ export const profile = {
   location: 'Elobour City, Cairo, Egypt',
   nationality: 'Egyptian',
   birth: '5 January 2003',
-  status: 'Currently Serving',
-  statusNote: 'Printed on the resume. The resume does not describe this status further.',
-  interests: ['Game Development', 'Game Art', '3D Design', 'Interactive experiences'],
+  /** Shown in About as Military Service. */
+  status: 'Completed',
+  statusLabel: 'Military Service',
+  statusNote: '',
+  interests: [
+    'Game Development',
+    'Game Art',
+    '3D Design',
+    'Interactive experiences',
+    'Unity',
+    'C#',
+    'Vuforia',
+  ],
 };
 
 export const terminalUser = 'abdelrahman';

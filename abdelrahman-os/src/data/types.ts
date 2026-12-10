@@ -66,6 +66,8 @@ export type Settings = {
   hiddenIcons: string[];
   iconPositions: Record<string, { x: number; y: number }>;
   customLayout: boolean;
+  /** Bumped when default desktop packing changes; stale custom positions are cleared. */
+  layoutRevision: number;
   signalUnlocked: boolean;
   seenHint: boolean;
   companion: boolean;

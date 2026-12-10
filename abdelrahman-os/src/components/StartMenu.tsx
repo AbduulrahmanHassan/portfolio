@@ -75,7 +75,7 @@ export function StartMenu() {
       </form>
       {query.trim() ? (
         <div className="start-results">
-          {hits.length === 0 && <p className="muted">No matches in the archive.</p>}
+          {hits.length === 0 && <p className="muted">No matches.</p>}
           {hits.map((hit) => (
             <button key={hit.id} type="button" className="start-hit" onClick={() => activate(hit)}>
               <span>{hit.group}</span>

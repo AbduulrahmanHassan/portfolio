@@ -1,4 +1,4 @@
 import type { CertificateEntry } from './schema';
 
-/** No certificate files are in the archive yet. Add objects here when you have them. */
+/** Add certificate objects here when you have files to show. */
 export const certificates: CertificateEntry[] = [];
