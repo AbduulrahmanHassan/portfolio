@@ -266,6 +266,15 @@ export const projectEntries: ProjectEntry[] = [
     features: ['2D platforming', 'Run-to-fly movement', 'Sticky keyboard world'],
     thumbnail: '/assets/projects/stuck-shift/thumbnail.jpg',
     cover: '/assets/projects/stuck-shift/cover.jpg',
+    videos: [
+      {
+        type: 'file',
+        src: '/assets/projects/stuck-shift/videos/gameplay.mp4',
+        poster: '/assets/projects/stuck-shift/cover.jpg',
+        duration: 50,
+        aspect: 16 / 9,
+      },
+    ],
     links: [{ label: 'Play on itch.io', href: 'https://nyxelune.itch.io/stuck-shift' }],
   },
   {
