@@ -133,7 +133,7 @@ export function DesktopPet() {
       }
     };
     const show = () => {
-      patchPrefs({ enabled: true }, 'Pixel padded onto the desktop.');
+      patchPrefs({ enabled: true }, 'Yuki padded onto the desktop.');
     };
     window.addEventListener(PET_EVENT, refresh);
     window.addEventListener('aos-pet-show', show);
@@ -383,7 +383,7 @@ export function DesktopPet() {
   const sizePx = petPixelSize(prefs.size);
 
   return (
-    <div ref={layerRef} className={prefs.aboveWindows ? 'pet-layer is-above' : 'pet-layer'} data-pet="pixel">
+    <div ref={layerRef} className={prefs.aboveWindows ? 'pet-layer is-above' : 'pet-layer'} data-pet="yuki">
       <PetParticles items={particles} />
       {yarn && <span className="pet-yarn" style={{ left: yarn.x, top: yarn.y }} aria-hidden />}
       <button

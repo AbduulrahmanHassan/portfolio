@@ -4,7 +4,7 @@ export const PET_STORAGE_KEY = 'aos-pet-v1';
 
 export const defaultPetPrefs: PetPrefs = {
   enabled: true,
-  name: 'Pixel',
+  name: 'Yuki',
   size: 1.35,
   speed: 1,
   autonomous: true,
@@ -28,7 +28,12 @@ export function normalizePetPrefs(input: Partial<PetPrefs> | null | undefined, d
   const height = Math.round(64 * size);
   return {
     enabled: raw.enabled !== false,
-    name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 18) : defaultPetPrefs.name,
+    name: (() => {
+      if (typeof raw.name !== 'string' || !raw.name.trim()) return defaultPetPrefs.name;
+      const trimmed = raw.name.trim().slice(0, 18);
+      // Rename the default companion from the earlier "Pixel" label.
+      return trimmed === 'Pixel' ? defaultPetPrefs.name : trimmed;
+    })(),
     size,
     speed: clamp(raw.speed, 0.5, 2, defaultPetPrefs.speed),
     autonomous: raw.autonomous !== false,

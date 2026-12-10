@@ -174,7 +174,7 @@ export function Desktop() {
           onClick={() => {
             brandClicks.current += 1;
             if (brandClicks.current === 5) {
-              if (settings.companion) notify('Pixel is already on the desktop.');
+              if (settings.companion) notify('Yuki is already on the desktop.');
               else window.dispatchEvent(new Event('aos-pet-show'));
             }
           }}

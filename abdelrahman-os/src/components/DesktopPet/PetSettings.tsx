@@ -18,7 +18,7 @@ export function PetSettings({ prefs, onChange, onResetPosition }: Props) {
       <div className="set-row">
         <div>
           <strong>Show companion</strong>
-          <p className="muted">Hide or show Pixel on the desktop.</p>
+          <p className="muted">Hide or show Yuki on the desktop.</p>
         </div>
         <button
           type="button"
