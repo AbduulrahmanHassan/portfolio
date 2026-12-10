@@ -40,6 +40,12 @@ export const projectEntries: ProjectEntry[] = [
         src: '/assets/projects/vr-firefighting/screenshots/01.jpg',
         caption: 'Firefighting training showreel still.',
       },
+      { src: '/assets/projects/vr-firefighting/screenshots/02.jpg', caption: 'Firefighting training still.' },
+      { src: '/assets/projects/vr-firefighting/screenshots/03.jpg', caption: 'Firefighting training still.' },
+      { src: '/assets/projects/vr-firefighting/screenshots/04.jpg', caption: 'Firefighting training still.' },
+      { src: '/assets/projects/vr-firefighting/screenshots/05.jpg', caption: 'Firefighting training still.' },
+      { src: '/assets/projects/vr-firefighting/screenshots/06.jpg', caption: 'Firefighting training still.' },
+      { src: '/assets/projects/vr-firefighting/screenshots/07.jpg', caption: 'Firefighting training still.' },
     ],
     videos: [
       {
