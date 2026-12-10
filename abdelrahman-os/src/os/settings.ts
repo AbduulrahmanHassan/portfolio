@@ -29,7 +29,7 @@ export const defaultSettings: Settings = {
   layoutRevision: LAYOUT_REVISION,
   signalUnlocked: false,
   seenHint: false,
-  companion: false,
+  companion: true,
 };
 
 const accents = {

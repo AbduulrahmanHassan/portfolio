@@ -246,7 +246,14 @@
 .term-form span { color: var(--accent); flex: none; }
 .term-form input { flex: 1; border: 0; background: transparent; outline: none; font-family: var(--mono); }
 
-.set section, .wallpaper-settings { padding: 8px 0 16px; border-bottom: 1px solid var(--line); }
+.set section, .wallpaper-settings, .pet-settings { padding: 8px 0 16px; border-bottom: 1px solid var(--line); }
+.pet-settings .wallpaper-slider input[type="text"] {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--navy);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
 .wallpaper-preview {
   position: relative;
   height: 160px;

@@ -1,5 +1,8 @@
+import { useCallback, useEffect, useState } from 'react';
 import { apps, desktopOrder } from '../data/apps';
 import type { AccentId, MotionPref } from '../data/types';
+import { PetSettings, PET_EVENT, defaultPetPrefs, loadPetPrefs, savePetPrefs, type PetPrefs } from '../components/DesktopPet';
+import { desktopRect } from '../os/bounds';
 import { useOs } from '../os/OsContext';
 import { cx } from '../utils/format';
 import { WallpaperPanel } from './WallpaperPanel';
@@ -17,11 +20,59 @@ const motions: { id: MotionPref; label: string }[] = [
 ];
 
 export default function Settings() {
-  const { settings, patchSettings, resetLayout, resetSettings } = useOs();
+  const { settings, patchSettings, resetLayout, resetSettings, notify } = useOs();
+  const [petPrefs, setPetPrefs] = useState<PetPrefs>(() => loadPetPrefs(desktopRect().height));
+
+  useEffect(() => {
+    const refresh = () => setPetPrefs(loadPetPrefs(desktopRect().height));
+    window.addEventListener(PET_EVENT, refresh);
+    return () => window.removeEventListener(PET_EVENT, refresh);
+  }, []);
+
+  const onPetChange = useCallback(
+    (partial: Partial<PetPrefs>, message?: string) => {
+      setPetPrefs((current) => {
+        const stored = loadPetPrefs(desktopRect().height);
+        const next: PetPrefs = {
+          ...current,
+          ...stored,
+          ...partial,
+          // Keep the live pet's last saved spot unless this edit sets position.
+          x: partial.x ?? stored.x,
+          y: partial.y ?? stored.y,
+          facing: partial.facing ?? stored.facing,
+          name: (partial.name ?? current.name).trim() || defaultPetPrefs.name,
+        };
+        savePetPrefs(next);
+        if (partial.enabled != null) patchSettings({ companion: next.enabled });
+        window.dispatchEvent(new Event(PET_EVENT));
+        if (message) notify(message);
+        return next;
+      });
+    },
+    [notify, patchSettings],
+  );
+
+  // Keep settings form in sync when the live pet persists a new spot.
+  useEffect(() => {
+    const onStorage = () => setPetPrefs(loadPetPrefs(desktopRect().height));
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const onResetPetPosition = useCallback(() => {
+    const bounds = desktopRect();
+    const size = Math.round(64 * petPrefs.size);
+    onPetChange(
+      { x: 72, y: Math.max(8, bounds.height - size - 28), facing: 1 },
+      'Companion returned to the default spot.',
+    );
+  }, [onPetChange, petPrefs.size]);
 
   return (
     <div className="set app-scroll">
       <WallpaperPanel />
+      <PetSettings prefs={petPrefs} onChange={onPetChange} onResetPosition={onResetPetPosition} />
       <section>
         <h3>Accent</h3>
         <div className="quick-swatches">

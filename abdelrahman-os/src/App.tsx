@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Boot } from './components/Boot';
 import { Desktop } from './components/Desktop';
+import { DesktopPet } from './components/DesktopPet';
 import { Notifications } from './components/Notifications';
 import { StartMenu } from './components/StartMenu';
 import { Taskbar } from './components/Taskbar';
@@ -26,6 +27,7 @@ function Shell() {
       <div className="os-desktop" id="os-desktop">
         <Wallpaper />
         <Desktop />
+        <DesktopPet />
         <WindowManager />
       </div>
       <Taskbar />

@@ -18,7 +18,8 @@
     />
     <script>
       try {
-        var saved = JSON.parse(localStorage.getItem('aos-settings-v1') || '{}');
+        var saved = JSON.parse(localStorage.getItem('aos-settings-v2') || localStorage.getItem('aos-settings-v1') || '{}');
+        var pet = JSON.parse(localStorage.getItem('aos-pet-v1') || '{}');
         var accents = {
           blue: ['#548CFF', '#8B6CFF'],
           purple: ['#8B6CFF', '#548CFF'],
@@ -26,7 +27,8 @@
         };
         var pair = accents[saved.accent] || accents.blue;
         document.documentElement.dataset.accent = saved.accent || 'blue';
-        if (saved.companion) document.documentElement.dataset.companion = 'on';
+        var companionOn = pet.enabled !== false && (saved.companion !== false);
+        if (companionOn) document.documentElement.dataset.companion = 'on';
         document.documentElement.style.setProperty('--accent', pair[0]);
         document.documentElement.style.setProperty('--accent-2', pair[1]);
         if (saved.motion === 'reduced') document.documentElement.classList.add('force-reduce');
