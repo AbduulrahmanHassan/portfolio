@@ -4,9 +4,9 @@ export { selectedClients } from './clients';
 
 export const experience: ExperienceEntry[] = [
   {
-    id: 'xr-freelance',
+    id: 'action-training',
     title: 'XR Developer',
-    organization: 'Freelance',
+    organization: 'Action Training Academy',
     period: 'July 2022 – September 2026',
     place: 'Hybrid',
     summary:
