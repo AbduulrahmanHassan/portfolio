@@ -132,15 +132,20 @@ export function createArchive(): FsNode {
     folder(
       'experience-folder',
       'Experience',
-      timeline.map((item) =>
-        file(
+      timeline.map((item) => {
+        const points = (item.points ?? []).map((point) => `• ${point}`).join('\n');
+        const orgs =
+          (item.organizations ?? []).length > 0
+            ? `\n\nTraining programs involving:\n${(item.organizations ?? []).map((name) => `• ${name}`).join('\n')}`
+            : '';
+        return file(
           `exp-${item.id}`,
           `${item.organization}.record`,
-          `${item.title}\n${item.period} · ${item.place}\n\n${item.summary}`,
+          `${item.title}\n${item.period} · ${item.place}\n\n${item.summary}${points ? `\n\n${points}` : ''}${orgs}`,
           { type: 'app', appId: 'experience' },
           item.kind,
-        ),
-      ),
+        );
+      }),
     ),
     folder(
       'skills-folder',

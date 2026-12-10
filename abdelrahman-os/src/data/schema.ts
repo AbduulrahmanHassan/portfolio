@@ -110,6 +110,8 @@ export type ExperienceEntry = {
   place: string;
   summary: string;
   points?: string[];
+  /** Organizations named in the role without claiming direct employment. */
+  organizations?: string[];
   projectIds?: string[];
 };
 

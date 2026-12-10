@@ -99,7 +99,8 @@ export function searchPortfolio(query: string): SearchHit[] {
   }
 
   for (const item of timeline) {
-    if (score(q, item.organization, `${item.title} ${item.summary} ${item.place}`)) {
+    const orgNames = (item.organizations ?? []).join(' ');
+    if (score(q, item.organization, `${item.title} ${item.summary} ${item.place} ${(item.points ?? []).join(' ')} ${orgNames}`)) {
       hits.push({
         id: `exp-${item.id}`,
         group: 'Experience',

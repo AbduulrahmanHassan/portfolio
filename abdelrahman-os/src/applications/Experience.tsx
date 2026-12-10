@@ -28,6 +28,19 @@ export default function Experience() {
                   {point}
                 </p>
               ))}
+              {(item.organizations ?? []).length > 0 && (
+                <div className="exp-orgs">
+                  <p className="kicker">Training programs involving</p>
+                  <ul>
+                    {item.organizations?.map((name) => (
+                      <li key={name}>{name}</li>
+                    ))}
+                  </ul>
+                  <p className="muted">
+                    These organizations appear as employee training audiences for the work, not as employers.
+                  </p>
+                </div>
+              )}
               {(item.projectIds ?? []).length > 0 && (
                 <div className="link-row">
                   {(item.projectIds ?? []).map((id) => {

@@ -7,7 +7,7 @@ export const profile = {
   siteRole: 'Communication and Computer Engineer · XR Developer',
   cvHeadline: 'Junior XR Game Developer',
   /** Optional. Put a file in public/assets/profile/ and set the path, for example '/assets/profile/portrait.jpg'. */
-  photo: '',
+  photo: '/assets/profile/portrait.jpg',
   intro:
     'I am a Communication and Computer Engineer passionate about Game Development, Game Art, 3D Design, and interactive experiences. I work on creating games, digital environments, and VR experiences.',
   about:

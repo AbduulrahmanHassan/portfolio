@@ -6,7 +6,9 @@ export default function About() {
     <div className="about app-scroll">
       <aside className="about-id">
         {profile.photo ? (
-          <img className="about-photo" src={profile.photo} alt="" />
+          <div className="about-photo-frame">
+            <img className="about-photo" src={profile.photo} alt={profile.displayName} />
+          </div>
         ) : (
           <div className="monogram lg" aria-hidden="true">
             AH
