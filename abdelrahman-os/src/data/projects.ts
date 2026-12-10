@@ -1,3 +1,4 @@
+import { selectedClients } from './clients';
 import type { ProjectEntry } from './schema';
 
 /**
@@ -13,10 +14,11 @@ export const projectEntries: ProjectEntry[] = [
     showreelTitle: 'fire fighting',
     categories: ['xr', 'simulation', 'showreel'],
     featured: true,
+    clients: [...selectedClients],
     summary:
-      'An interactive VR training experience that simulates firefighting scenarios, equipment handling, and emergency procedure workflows.',
+      'An interactive VR training experience that simulates firefighting scenarios, equipment handling, and emergency procedure workflows for employee training programs.',
     description: [
-      'Developed an interactive VR training experience simulating real-world firefighting scenarios.',
+      'Developed an interactive VR training experience simulating real-world firefighting scenarios for workplace employee training.',
       'Implemented realistic fire behavior, task-based objectives, and user interactions for handling equipment.',
       'Designed immersive environments and guided workflows to train users on safety procedures and emergency response.',
     ],
@@ -32,7 +34,7 @@ export const projectEntries: ProjectEntry[] = [
     development: [
       'Built in Unity with C#, focusing on fire behavior, objectives, equipment interaction, and guided training flow.',
     ],
-    outcomes: ['Supports training on safety procedures and emergency response.'],
+    outcomes: ['Used in employee safety-training programs for selected partner organizations.'],
     thumbnail: '/assets/projects/vr-firefighting/thumbnail.jpg',
     cover: '/assets/projects/vr-firefighting/cover.jpg',
     screenshots: [
@@ -65,6 +67,7 @@ export const projectEntries: ProjectEntry[] = [
     name: 'VR Driving Simulation',
     showreelTitle: 'DrivingSim',
     categories: ['xr', 'simulation', 'showreel'],
+    clients: [...selectedClients],
     summary:
       'A real-time driving simulation with vehicle controls, responsive physics, and scenarios built around safety, navigation, and decision-making.',
     description: [
@@ -87,7 +90,7 @@ export const projectEntries: ProjectEntry[] = [
     development: [
       'Implemented controls, physics, input, camera handling, environment interaction, and real-time performance tuning in Unity.',
     ],
-    outcomes: ['Supports realistic driving behavior for safety, navigation, and decision-making training.'],
+    outcomes: ['Used in employee training programs focused on safe driving behavior and decision-making.'],
     thumbnail: '/assets/projects/vr-driving/thumbnail.jpg',
     cover: '/assets/projects/vr-driving/cover.jpg',
     screenshots: [
@@ -119,6 +122,7 @@ export const projectEntries: ProjectEntry[] = [
     name: 'Hazard Hunt XR Experience',
     showreelTitle: 'Hazard Hunt',
     categories: ['xr', 'simulation', 'showreel'],
+    clients: [...selectedClients],
     summary:
       'A VR application where users identify and assess workplace hazards, with scenario-based gameplay, feedback, and guided interaction.',
     description: [
@@ -140,7 +144,7 @@ export const projectEntries: ProjectEntry[] = [
     development: [
       'Focused on scenario design, object interaction, detection logic, and a guided flow for safety awareness.',
     ],
-    outcomes: ['Reinforces safety awareness and decision-making through interactive hazard scenarios.'],
+    outcomes: ['Used in employee training programs to reinforce workplace hazard awareness and decision-making.'],
     thumbnail: '/assets/projects/hazard-hunt/thumbnail.jpg',
     cover: '/assets/projects/hazard-hunt/cover.jpg',
     screenshots: [
@@ -208,10 +212,14 @@ export const projectEntries: ProjectEntry[] = [
     name: 'HazardFactory',
     showreelTitle: 'HazardFactory',
     categories: ['showreel'],
-    summary: 'Showreel footage for HazardFactory, a workplace-hazard themed experience.',
+    clients: [...selectedClients],
+    summary:
+      'A workplace-hazard training experience used in employee safety programs, presented here with showreel footage.',
     description: [
-      'HazardFactory is presented here as showreel footage alongside related safety-training work.',
+      'HazardFactory is a workplace-hazard themed training experience developed for employee safety programs.',
+      'Showreel footage is presented here alongside related VR safety-training work.',
     ],
+    outcomes: ['Used in employee safety-training programs for selected partner organizations.'],
     videos: [
       {
         type: 'vimeo',
