@@ -8,6 +8,7 @@ import { PetContextMenu, type PetMenuAction } from './PetContextMenu';
 import { PetParticles, pruneParticles, spawnParticle } from './PetParticles';
 import { PetRenderer, petPixelSize } from './PetRenderer';
 import type { PetParticle, PetPrefs, PetRuntime, YarnBall } from './petTypes';
+import { playPetSound, unlockPetAudio } from './petAudio';
 import { createWoolBall, nudgeWoolBall, tickWoolBall, WOOL_RADIUS } from './woolPhysics';
 
 const PET_EVENT = 'aos-pet-prefs';
@@ -18,69 +19,7 @@ function petTone(
   kind: 'pet' | 'yarn' | 'wake' | 'purr',
   osSound: boolean,
 ) {
-  // Companion toggle + OS taskbar mute both gate audio.
-  if (!companionSound || !osSound) return;
-  try {
-    const Ctx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const now = ctx.currentTime;
-
-    if (kind === 'purr' || kind === 'pet') {
-      // Soft multi-oscillator purr — local synthesis, no external URL.
-      const master = ctx.createGain();
-      master.gain.setValueAtTime(0.0001, now);
-      master.gain.exponentialRampToValueAtTime(0.045, now + 0.04);
-      master.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-      master.connect(ctx.destination);
-      for (const [freq, type, delay] of [
-        [110, 'triangle', 0],
-        [165, 'sine', 0.02],
-        [82, 'sine', 0.05],
-      ] as const) {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const lfo = ctx.createOscillator();
-        const lfoGain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now + delay);
-        lfo.frequency.setValueAtTime(24, now + delay);
-        lfoGain.gain.setValueAtTime(8, now + delay);
-        lfo.connect(lfoGain);
-        lfoGain.connect(osc.frequency);
-        gain.gain.setValueAtTime(0.02, now + delay);
-        osc.connect(gain);
-        gain.connect(master);
-        osc.start(now + delay);
-        lfo.start(now + delay);
-        osc.stop(now + 0.45);
-        lfo.stop(now + 0.45);
-      }
-      window.setTimeout(() => void ctx.close(), 600);
-      return;
-    }
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    if (kind === 'yarn') {
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(640, now + 0.06);
-    } else {
-      osc.frequency.setValueAtTime(420, now);
-      osc.frequency.exponentialRampToValueAtTime(660, now + 0.1);
-    }
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.03, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.16);
-    window.setTimeout(() => void ctx.close(), 250);
-  } catch {
-    /* optional */
-  }
+  playPetSound(companionSound, kind, osSound);
 }
 
 function toLocal(layer: HTMLElement, clientX: number, clientY: number) {
@@ -311,12 +250,18 @@ export function DesktopPet() {
   const pet = useCallback(() => {
     const runtime = runtimeRef.current;
     if (!runtime) return;
+    void unlockPetAudio();
+    if (!settingsSoundRef.current) {
+      patchSettings({ sound: true });
+      settingsSoundRef.current = true;
+    }
+    if (!prefsRef.current.sound) patchPrefs({ sound: true });
     const now = performance.now();
     const canPurr = now - purrAtRef.current > PURR_COOLDOWN_MS;
     forceMode(runtime, 'happy', 1400);
     if (canPurr) {
       purrAtRef.current = now;
-      petTone(prefsRef.current.sound, 'purr', settingsSoundRef.current);
+      petTone(true, 'purr', true);
     }
     const petW = petPixelSize(prefsRef.current.size);
     setParticles((items) => {
@@ -326,9 +271,18 @@ export function DesktopPet() {
       next = spawnParticle(next, 'heart', runtime.x + petW * 0.35, runtime.y + 12, 850);
       return next;
     });
-  }, []);
+  }, [patchPrefs, patchSettings]);
 
   const spawnPlayBall = useCallback((mode: 'drop' | 'throw') => {
+    void unlockPetAudio();
+    // Make play audible without hunting for toggles.
+    if (!settingsSoundRef.current) {
+      patchSettings({ sound: true }, 'Sound enabled for Yuki.');
+      settingsSoundRef.current = true;
+    }
+    if (!prefsRef.current.sound) {
+      patchPrefs({ sound: true });
+    }
     const bounds = desktopRect();
     const runtime = runtimeRef.current;
     const petW = petPixelSize(prefsRef.current.size);
@@ -346,13 +300,8 @@ export function DesktopPet() {
     setYarn(ball);
     yarnRef.current = ball;
     if (runtime) forceMode(runtime, 'chase', 14000);
-    petTone(prefsRef.current.sound, 'yarn', settingsSoundRef.current);
-    if (!settingsSoundRef.current) {
-      notify('Turn on Sound in the taskbar to hear Yuki.');
-    } else if (!prefsRef.current.sound) {
-      notify('Enable Companion sounds in Settings to hear Yuki.');
-    }
-  }, [notify]);
+    petTone(true, 'yarn', true);
+  }, [patchPrefs, patchSettings]);
 
   useEffect(() => {
     const play = () => spawnPlayBall('drop');
@@ -541,7 +490,7 @@ export function DesktopPet() {
         type="button"
         className="pet-hit"
         style={{ width: sizePx, height: sizePx, transform: `translate(${view.x}px, ${view.y}px)` }}
-        aria-label={`${prefs.name}, desktop companion. Press Enter to pet. Open the Play with Yuki button below, or right-click for more actions.`}
+        aria-label={`${prefs.name}, desktop companion. Press Enter to pet. Use Play with Yuki in the taskbar, or right-click for more actions.`}
         title={prefs.name}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -555,21 +504,6 @@ export function DesktopPet() {
         <PetRenderer anim={view.anim} frame={view.frame} facing={view.facing} size={prefs.size} className="pet-sprite" />
         {hover && <span className="pet-name">{prefs.name}</span>}
       </button>
-      <div
-        className="pet-actions"
-        style={{ transform: `translate(${Math.max(4, view.x + sizePx / 2 - 64)}px, ${view.y + sizePx + 6}px)` }}
-      >
-        <button
-          type="button"
-          className="pet-play-btn"
-          onClick={(event) => {
-            event.stopPropagation();
-            spawnPlayBall('drop');
-          }}
-        >
-          Play with Yuki
-        </button>
-      </div>
       {menu && <PetContextMenu x={menu.x} y={menu.y} onClose={() => setPetMenu(null)} onAction={onMenuAction} />}
     </div>
   );

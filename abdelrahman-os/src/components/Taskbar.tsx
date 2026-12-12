@@ -67,6 +67,20 @@ export function Taskbar() {
         ))}
       </div>
       <div className="task-tray">
+        <button
+          type="button"
+          className="task-sound task-play-yuki"
+          aria-label="Play with Yuki"
+          title="Play with Yuki"
+          onClick={() => {
+            play('click');
+            window.dispatchEvent(new Event('aos-pet-show'));
+            window.dispatchEvent(new Event('aos-pet-play'));
+          }}
+        >
+          <i className="task-wool" aria-hidden />
+          {mode !== 'mobile' && <span>Play with Yuki</span>}
+        </button>
         <ThemeSwitcher />
         <button
           type="button"

@@ -181,32 +181,34 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   animation: pet-yarn-pop 280ms ease-out;
 }
 .pet-yarn.is-dragging { cursor: grabbing; animation: none; transform: scale(1.08); }
-.pet-actions {
-  position: absolute;
-  left: 0;
-  top: 0;
-  pointer-events: auto;
-  z-index: 3;
-}
-.pet-play-btn {
-  border: 1px solid var(--line-strong);
-  background: color-mix(in srgb, var(--blue) 92%, transparent);
-  color: var(--text);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-family: var(--mono);
-  letter-spacing: 0.02em;
-  box-shadow: var(--shadow);
-  white-space: nowrap;
-}
-.pet-play-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
 .pet-settings-play {
   margin-top: 12px;
 }
+.task-play-yuki {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px !important;
+  width: auto !important;
+  min-width: 0;
+  border: 1px solid var(--line) !important;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.task-play-yuki span { font-family: var(--mono); letter-spacing: 0.02em; }
+.task-wool {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  background:
+    radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 19%),
+    repeating-conic-gradient(from 20deg, #e85d7a 0 12deg, #f2a4b6 12deg 24deg);
+  box-shadow: inset 0 0 0 1px #0002;
+  flex: none;
+}
+.os-shell[data-mode="mobile"] .task-play-yuki span { display: none; }
+.os-shell[data-mode="mobile"] .task-play-yuki { width: 44px !important; padding: 0 !important; justify-content: center; }
 @keyframes pet-yarn-pop {
   from { transform: scale(0.4); opacity: 0.2; }
   to { transform: scale(1); opacity: 1; }
