@@ -68,6 +68,7 @@ export function animForMode(mode: PetBehaviorMode): PetAnimName {
       return 'run';
     case 'sit':
     case 'hold':
+    case 'catch':
     case 'sleepy':
       return 'sit';
     case 'sleep':
@@ -79,12 +80,10 @@ export function animForMode(mode: PetBehaviorMode): PetAnimName {
     case 'groom':
       return 'groom';
     case 'happy':
+    case 'play':
       return 'happy';
     case 'surprised':
       return 'surprised';
-    case 'play':
-    case 'catch':
-      return 'play';
     case 'carried':
       return 'carried';
     case 'fall':
@@ -294,10 +293,12 @@ export function beginReleaseBall(runtime: PetRuntime) {
 }
 
 function enterCatch(runtime: PetRuntime): void {
+  // Root in place the instant she catches — no slide, step, or chase coasting.
   runtime.vx = 0;
+  runtime.vy = 0;
   runtime.targetX = null;
   runtime.ballHeld = true;
-  setMode(runtime, 'catch', rand(700, 1000));
+  setMode(runtime, 'catch', rand(900, 1300));
 }
 
 export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): BehaviorTickResult {
@@ -391,7 +392,7 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): Behavio
     }
   }
 
-  // Held-ball lifecycle — never chase while attached.
+  // Held-ball lifecycle — rooted in place; never chase or slide while attached.
   if (runtime.ballHeld || BALL_LOCK_MODES.has(runtime.mode)) {
     if (
       runtime.mode === 'catch' ||
@@ -399,12 +400,18 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): Behavio
       runtime.mode === 'play' ||
       runtime.mode === 'sleepy' ||
       runtime.mode === 'sleepBall' ||
-      runtime.mode === 'wake'
+      runtime.mode === 'wake' ||
+      runtime.mode === 'release'
     ) {
-      result.attachBall = true;
-      runtime.ballHeld = true;
+      if (runtime.mode !== 'release') {
+        result.attachBall = true;
+        runtime.ballHeld = true;
+      }
       runtime.vx = 0;
+      runtime.vy = 0;
       runtime.targetX = null;
+      // Stay planted on the catch spot — do not walk, face-flip chase, or coast.
+      runtime.y = floor;
     }
 
     if (runtime.mode === 'sleepBall') {
@@ -417,10 +424,10 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): Behavio
     if (runtime.modeElapsed >= runtime.modeDuration) {
       switch (runtime.mode) {
         case 'catch':
-          setMode(runtime, 'hold', rand(700, 1100));
+          setMode(runtime, 'hold', rand(900, 1400));
           break;
         case 'hold':
-          setMode(runtime, 'play', rand(3200, 5200));
+          setMode(runtime, 'play', rand(2800, 4200));
           break;
         case 'play':
           setMode(runtime, 'sleepy', rand(1400, 2200));
@@ -456,6 +463,10 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): Behavio
       runtime.frameElapsed = 0;
     }
     advanceFrame(runtime, input.dt);
+    // Never apply locomotion while hugging the ball.
+    runtime.vx = 0;
+    runtime.vy = 0;
+    runtime.targetX = null;
     clampX(runtime, input.bounds, input.petW);
     if (runtime.mode !== 'fall' && runtime.mode !== 'carried') runtime.y = floor;
     return result;
