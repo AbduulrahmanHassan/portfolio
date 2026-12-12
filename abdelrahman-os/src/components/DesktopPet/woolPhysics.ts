@@ -5,7 +5,7 @@ const BOUNCE = 0.62;
 const FRICTION = 0.985;
 const AIR = 0.998;
 const REST_SPEED = 0.035;
-const BALL_R = 9;
+const BALL_R = 11;
 
 export function createWoolBall(x: number, y: number, vx = 0, vy = 0): YarnBall {
   return {

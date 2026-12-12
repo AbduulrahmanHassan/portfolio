@@ -82,7 +82,7 @@ export function PetSettings({ prefs, onChange, onResetPosition }: Props) {
       <div className="set-row">
         <div>
           <strong>Companion sounds</strong>
-          <p className="muted">Soft tones when petted or chasing yarn.</p>
+          <p className="muted">Purrs and play tones. Also turn on Sound in the taskbar.</p>
         </div>
         <button
           type="button"
@@ -94,6 +94,15 @@ export function PetSettings({ prefs, onChange, onResetPosition }: Props) {
           <i />
         </button>
       </div>
+
+      <button
+        type="button"
+        className="text-btn pet-settings-play"
+        disabled={!prefs.enabled}
+        onClick={() => window.dispatchEvent(new Event('aos-pet-play'))}
+      >
+        Play with Yuki
+      </button>
 
       <div className="set-row">
         <div>

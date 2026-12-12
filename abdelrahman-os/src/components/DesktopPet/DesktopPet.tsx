@@ -14,11 +14,12 @@ const PET_EVENT = 'aos-pet-prefs';
 const PURR_COOLDOWN_MS = 700;
 
 function petTone(
-  enabled: boolean,
+  companionSound: boolean,
   kind: 'pet' | 'yarn' | 'wake' | 'purr',
   osSound: boolean,
 ) {
-  if (!enabled || !osSound) return;
+  // Companion toggle + OS taskbar mute both gate audio.
+  if (!companionSound || !osSound) return;
   try {
     const Ctx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) return;
@@ -336,12 +337,28 @@ export function DesktopPet() {
         ? Math.min(Math.max(40, (runtime?.x ?? 80) + petW * 0.5 + (runtime?.facing === 1 ? 36 : -36)), bounds.width - 40)
         : Math.min(Math.max(16, (runtime?.x ?? 80) + (runtime?.facing === 1 ? petW + 120 : -120)), bounds.width - 16);
     const dropY = mode === 'drop' ? 28 + Math.random() * 36 : Math.min(Math.max(16, (runtime?.y ?? 80) + petW * 0.55), bounds.height - 16);
-    const ball = createWoolBall(dropX, dropY, mode === 'throw' ? (runtime?.facing === 1 ? 0.25 : -0.25) : (Math.random() - 0.5) * 0.08, mode === 'drop' ? 0.05 : -0.05);
+    const ball = createWoolBall(
+      dropX,
+      dropY,
+      mode === 'throw' ? (runtime?.facing === 1 ? 0.35 : -0.35) : (Math.random() - 0.5) * 0.1,
+      mode === 'drop' ? 0.08 : -0.08,
+    );
     setYarn(ball);
     yarnRef.current = ball;
     if (runtime) forceMode(runtime, 'chase', 14000);
     petTone(prefsRef.current.sound, 'yarn', settingsSoundRef.current);
-  }, []);
+    if (!settingsSoundRef.current) {
+      notify('Turn on Sound in the taskbar to hear Yuki.');
+    } else if (!prefsRef.current.sound) {
+      notify('Enable Companion sounds in Settings to hear Yuki.');
+    }
+  }, [notify]);
+
+  useEffect(() => {
+    const play = () => spawnPlayBall('drop');
+    window.addEventListener('aos-pet-play', play);
+    return () => window.removeEventListener('aos-pet-play', play);
+  }, [spawnPlayBall]);
 
   const onMenuAction = useCallback(
     (action: PetMenuAction) => {
@@ -524,7 +541,7 @@ export function DesktopPet() {
         type="button"
         className="pet-hit"
         style={{ width: sizePx, height: sizePx, transform: `translate(${view.x}px, ${view.y}px)` }}
-        aria-label={`${prefs.name}, desktop companion. Press Enter to pet. Shift+F10 for actions.`}
+        aria-label={`${prefs.name}, desktop companion. Press Enter to pet. Open the Play with Yuki button below, or right-click for more actions.`}
         title={prefs.name}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -538,6 +555,21 @@ export function DesktopPet() {
         <PetRenderer anim={view.anim} frame={view.frame} facing={view.facing} size={prefs.size} className="pet-sprite" />
         {hover && <span className="pet-name">{prefs.name}</span>}
       </button>
+      <div
+        className="pet-actions"
+        style={{ transform: `translate(${Math.max(4, view.x + sizePx / 2 - 64)}px, ${view.y + sizePx + 6}px)` }}
+      >
+        <button
+          type="button"
+          className="pet-play-btn"
+          onClick={(event) => {
+            event.stopPropagation();
+            spawnPlayBall('drop');
+          }}
+        >
+          Play with Yuki
+        </button>
+      </div>
       {menu && <PetContextMenu x={menu.x} y={menu.y} onClose={() => setPetMenu(null)} onAction={onMenuAction} />}
     </div>
   );
