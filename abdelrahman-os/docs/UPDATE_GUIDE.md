@@ -170,8 +170,8 @@ The Contact app, Start menu, terminal `socials` / `contact`, and search all use 
 
 ```ts
 export const resume = {
-  fileName: 'Abdelrhman_Hassan_Mahmoud_CV.pdf',
-  url: '/assets/resume/Abdelrhman_Hassan_Mahmoud_CV.pdf',
+  fileName: 'AbdelrahmanHassan_CV.pdf',
+  url: '/assets/resume/AbdelrahmanHassan_CV.pdf',
 };
 ```
 

@@ -1,6 +1,6 @@
 export const resume = {
-  fileName: 'Abdelrhman_Hassan_Mahmoud_CV_v7.pdf',
-  url: '/assets/resume/Abdelrhman_Hassan_Mahmoud_CV_v7.pdf',
+  fileName: 'AbdelrahmanHassan_CV.pdf',
+  url: '/assets/resume/AbdelrahmanHassan_CV.pdf',
   /** Bump when the PDF bytes change so the Resume app does not show a cached copy. */
-  cacheKey: '20261210-v7',
+  cacheKey: '20261212-upload',
 };
