@@ -49,7 +49,8 @@ export type PetBehaviorMode =
   | 'surprised'
   | 'play'
   | 'chase'
-  | 'carried';
+  | 'carried'
+  | 'fall';
 
 export type PetRuntime = {
   mode: PetBehaviorMode;
@@ -65,4 +66,6 @@ export type PetRuntime = {
   held: boolean;
   /** Horizontal velocity used while chasing / wandering for smoother motion. */
   vx: number;
+  /** Vertical velocity while falling after a drop. */
+  vy: number;
 };

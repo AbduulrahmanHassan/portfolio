@@ -13,6 +13,9 @@ export type BehaviorInput = {
   mobile: boolean;
 };
 
+const FALL_GRAVITY = 0.0024;
+const FALL_AIR = 0.9985;
+
 function rand(min: number, max: number) {
   return min + Math.random() * (max - min);
 }
@@ -25,6 +28,11 @@ function pickWeighted<T extends string>(items: { id: T; weight: number }[]): T {
     if (roll <= 0) return item.id;
   }
   return items[0]!.id;
+}
+
+/** Desktop floor above the taskbar — Yuki only walks on this line. */
+export function groundY(bounds: BehaviorInput['bounds'], petH: number) {
+  return Math.max(4, bounds.height - petH - 4);
 }
 
 export function animForMode(mode: PetBehaviorMode): PetAnimName {
@@ -49,6 +57,8 @@ export function animForMode(mode: PetBehaviorMode): PetAnimName {
       return 'play';
     case 'carried':
       return 'carried';
+    case 'fall':
+      return 'surprised';
     default:
       return 'idle';
   }
@@ -68,12 +78,12 @@ export function createRuntime(x: number, y: number, facing: 1 | -1): PetRuntime 
     targetX: null,
     held: false,
     vx: 0,
+    vy: 0,
   };
 }
 
-function clampPos(runtime: PetRuntime, bounds: BehaviorInput['bounds'], petW: number, petH: number) {
+function clampX(runtime: PetRuntime, bounds: BehaviorInput['bounds'], petW: number) {
   runtime.x = Math.min(Math.max(4, runtime.x), Math.max(4, bounds.width - petW - 4));
-  runtime.y = Math.min(Math.max(4, runtime.y), Math.max(4, bounds.height - petH - 4));
 }
 
 function setMode(runtime: PetRuntime, mode: PetBehaviorMode, duration: number) {
@@ -85,6 +95,7 @@ function setMode(runtime: PetRuntime, mode: PetBehaviorMode, duration: number) {
   runtime.modeElapsed = 0;
   runtime.modeDuration = duration;
   if (mode !== 'wander' && mode !== 'chase') runtime.targetX = null;
+  if (mode !== 'fall') runtime.vy = 0;
 }
 
 function chooseNext(runtime: PetRuntime, input: BehaviorInput) {
@@ -156,38 +167,80 @@ function advanceFrame(runtime: PetRuntime, dt: number) {
   }
 }
 
+/** Paw-sized catch zone — must almost touch the wool, not merely overlap the sprite box. */
+function touchingYarn(runtime: PetRuntime, input: BehaviorInput, yarn: { x: number; y: number }) {
+  const pawX = runtime.x + input.petW * 0.5;
+  const pawY = runtime.y + input.petH * 0.86;
+  const dx = Math.abs(yarn.x - pawX);
+  const dy = Math.abs(yarn.y - pawY);
+  const catchX = Math.max(9, input.petW * 0.16);
+  const catchY = Math.max(11, input.petH * 0.2);
+  return dx <= catchX && dy <= catchY;
+}
+
 export function forceMode(runtime: PetRuntime, mode: PetBehaviorMode, duration: number) {
   runtime.held = mode === 'carried';
-  setMode(runtime, mode, duration);
-  if (mode === 'wander' || mode === 'chase') {
-    /* target set by caller */
+  if (mode === 'fall') {
+    runtime.held = false;
+    if (runtime.vy < 0.05) runtime.vy = 0.05;
   }
+  setMode(runtime, mode, duration);
 }
 
 export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): { footstep: boolean; reachedYarn: boolean } {
   let footstep = false;
   let reachedYarn = false;
   runtime.modeElapsed += input.dt;
-  clampPos(runtime, input.bounds, input.petW, input.petH);
+  clampX(runtime, input.bounds, input.petW);
 
   if (runtime.held) {
     runtime.anim = 'carried';
+    runtime.vy = 0;
     advanceFrame(runtime, input.dt);
     return { footstep, reachedYarn };
   }
 
-  if (input.yarn && runtime.mode !== 'sleep' && runtime.mode !== 'carried') {
-    const dx = input.yarn.x - (runtime.x + input.petW / 2);
-    const dy = input.yarn.y - (runtime.y + input.petH * 0.65);
-    const dist = Math.hypot(dx, dy);
-    if (dist > 28) {
+  const floor = groundY(input.bounds, input.petH);
+
+  if (runtime.mode === 'fall') {
+    runtime.vy += FALL_GRAVITY * input.dt;
+    runtime.vy *= FALL_AIR;
+    runtime.vx *= FALL_AIR;
+    runtime.x += runtime.vx * input.dt;
+    runtime.y += runtime.vy * input.dt;
+    clampX(runtime, input.bounds, input.petW);
+    if (runtime.y >= floor) {
+      runtime.y = floor;
+      runtime.vy = 0;
+      runtime.vx *= 0.25;
+      setMode(runtime, 'sit', 1600);
+    } else {
+      runtime.anim = 'surprised';
+      advanceFrame(runtime, input.dt);
+      return { footstep, reachedYarn };
+    }
+  } else if (runtime.y < floor - 1.5) {
+    // Anything left floating drops to the taskbar line.
+    runtime.vy = Math.max(runtime.vy, 0.08);
+    forceMode(runtime, 'fall', 999999);
+    advanceFrame(runtime, input.dt);
+    return { footstep, reachedYarn };
+  } else {
+    runtime.y = floor;
+    runtime.vy = 0;
+  }
+
+  if (input.yarn && runtime.mode !== 'sleep' && runtime.mode !== 'carried' && runtime.mode !== 'fall') {
+    const pawX = runtime.x + input.petW * 0.5;
+    const dx = input.yarn.x - pawX;
+    if (!touchingYarn(runtime, input, input.yarn)) {
       runtime.facing = dx >= 0 ? 1 : -1;
       runtime.targetX = input.yarn.x - input.petW / 2;
       if (runtime.mode !== 'chase' && runtime.mode !== 'play') setMode(runtime, 'chase', 14000);
       else if (runtime.mode === 'play') setMode(runtime, 'chase', 8000);
     } else if (runtime.mode !== 'play') {
       reachedYarn = true;
-      runtime.vx *= 0.2;
+      runtime.vx *= 0.15;
       setMode(runtime, 'play', rand(2800, 4800));
     }
   }
@@ -214,12 +267,17 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): { foots
     if (Math.abs(runtime.x - before) > 0.5 && Math.floor(runtime.modeElapsed / 160) !== Math.floor((runtime.modeElapsed - input.dt) / 160)) {
       footstep = runtime.mode === 'wander' || runtime.mode === 'chase';
     }
-  } else if (runtime.mode !== 'carried') {
+  } else if (runtime.mode !== 'carried' && runtime.mode !== 'fall') {
     runtime.vx *= Math.pow(0.9, input.dt / 16);
     if (Math.abs(runtime.vx) < 0.002) runtime.vx = 0;
   }
 
-  if (runtime.modeElapsed >= runtime.modeDuration && runtime.mode !== 'chase' && runtime.mode !== 'carried') {
+  if (
+    runtime.modeElapsed >= runtime.modeDuration &&
+    runtime.mode !== 'chase' &&
+    runtime.mode !== 'carried' &&
+    runtime.mode !== 'fall'
+  ) {
     if (runtime.mode === 'play') {
       // Occasionally chase again if the ball is still around; otherwise settle happily.
       if (input.yarn && Math.random() < 0.45) {
@@ -242,6 +300,7 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): { foots
   }
 
   advanceFrame(runtime, input.dt);
-  clampPos(runtime, input.bounds, input.petW, input.petH);
+  clampX(runtime, input.bounds, input.petW);
+  if (runtime.mode !== 'fall' && runtime.mode !== 'carried') runtime.y = floor;
   return { footstep, reachedYarn };
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useOs } from '../../os/OsContext';
 import { desktopRect } from '../../os/bounds';
 import { motionReduced } from '../../os/settings';
-import { createRuntime, forceMode, tickBehavior } from './petBehavior';
+import { createRuntime, forceMode, groundY, tickBehavior } from './petBehavior';
 import { defaultPetPrefs, loadPetPrefs, savePetPrefs } from './petPersistence';
 import { PetContextMenu, type PetMenuAction } from './PetContextMenu';
 import { PetParticles, pruneParticles, spawnParticle } from './PetParticles';
@@ -47,6 +47,7 @@ export function DesktopPet() {
   const persistTimer = useRef(0);
   const purrAtRef = useRef(0);
   const playNudgeAcc = useRef(0);
+  const wasFallingRef = useRef(false);
   const reduced = motionReduced(settings);
 
   prefsRef.current = prefs;
@@ -86,7 +87,7 @@ export function DesktopPet() {
     }
     const size = petPixelSize(initial.size);
     const x = Math.min(Math.max(8, initial.x), Math.max(8, bounds.width - size - 8));
-    const y = Math.min(Math.max(8, initial.y || bounds.height - size - 28), Math.max(8, bounds.height - size - 8));
+    const y = groundY(bounds, size);
     runtimeRef.current = createRuntime(x, y, initial.facing);
     setView({ anim: 'idle', frame: 0, facing: initial.facing, x, y });
     // intentionally once on mount
@@ -102,7 +103,7 @@ export function DesktopPet() {
       const size = petPixelSize(next.size);
       const bounds = desktopRect();
       const x = Math.min(Math.max(8, next.x), Math.max(8, bounds.width - size - 8));
-      const y = Math.min(Math.max(8, next.y), Math.max(8, bounds.height - size - 8));
+      const y = groundY(bounds, size);
       const positionChanged =
         Math.abs((prev.x ?? 0) - next.x) > 1 || Math.abs((prev.y ?? 0) - next.y) > 1 || prev.facing !== next.facing;
       if (!runtimeRef.current) {
@@ -112,6 +113,7 @@ export function DesktopPet() {
         runtimeRef.current.x = x;
         runtimeRef.current.y = y;
         runtimeRef.current.facing = next.facing;
+        runtimeRef.current.vy = 0;
         setView((current) => ({ ...current, x, y, facing: next.facing }));
       }
     };
@@ -203,6 +205,11 @@ export function DesktopPet() {
         });
       }
 
+      if (wasFallingRef.current && runtime.mode !== 'fall') {
+        schedulePersistPos();
+      }
+      wasFallingRef.current = runtime.mode === 'fall';
+
       // While playing, gently bat the wool ball.
       if (runtime.mode === 'play' && yarnBall && !yarnBall.dragging) {
         playNudgeAcc.current += dt;
@@ -239,7 +246,7 @@ export function DesktopPet() {
 
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [prefs.enabled, reduced, mode]);
+  }, [prefs.enabled, reduced, mode, schedulePersistPos]);
 
   useEffect(() => {
     if (!particles.length) return;
@@ -377,8 +384,17 @@ export function DesktopPet() {
     }
     if (runtime.held) {
       runtime.held = false;
-      forceMode(runtime, 'sit', 1800);
-      schedulePersistPos();
+      const petW = petPixelSize(prefsRef.current.size);
+      const floor = groundY(desktopRect(), petW);
+      if (runtime.y < floor - 2) {
+        runtime.vx *= 0.35;
+        runtime.vy = Math.max(0.12, Math.abs(runtime.vy) * 0.2);
+        forceMode(runtime, 'fall', 999999);
+      } else {
+        runtime.y = floor;
+        forceMode(runtime, 'sit', 1800);
+        schedulePersistPos();
+      }
       return;
     }
     if (!drag?.moved) {

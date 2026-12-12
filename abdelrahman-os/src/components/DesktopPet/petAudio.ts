@@ -1,15 +1,13 @@
-/** Shared companion audio — prefers a local purr clip, falls back to synthesis. */
+/** Shared companion audio — prefers the local purr clip, falls back to synthesis. */
 
 let sharedCtx: AudioContext | null = null;
 let purrElement: HTMLAudioElement | null = null;
 let purrReady: boolean | null = null;
+let purrLoading: Promise<HTMLAudioElement | null> | null = null;
 let lastPurrAt = 0;
 
-const PURR_CLIP_CANDIDATES = [
-  '/assets/pets/cat/purr.mp3',
-  '/assets/pets/cat/purr.wav',
-  '/assets/pets/cat/purr.ogg',
-];
+const PURR_CLIP = '/assets/pets/cat/purr.mp3';
+const PURR_CLIP_FALLBACKS = ['/assets/pets/cat/purr.wav', '/assets/pets/cat/purr.ogg'];
 
 function getCtx(): AudioContext | null {
   const Ctx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -27,28 +25,60 @@ export async function unlockPetAudio(): Promise<void> {
       /* ignore */
     }
   }
+  void ensurePurrClip();
+}
+
+function tryLoadClip(src: string): Promise<HTMLAudioElement | null> {
+  return new Promise((resolve) => {
+    const audio = new Audio();
+    audio.preload = 'auto';
+    audio.volume = 0.9;
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      audio.removeEventListener('canplaythrough', onReady);
+      audio.removeEventListener('loadeddata', onReady);
+      audio.removeEventListener('error', onError);
+      resolve(ok ? audio : null);
+    };
+    const onReady = () => finish(true);
+    const onError = () => finish(false);
+    audio.addEventListener('canplaythrough', onReady);
+    audio.addEventListener('loadeddata', onReady);
+    audio.addEventListener('error', onError);
+    audio.src = src;
+    audio.load();
+    window.setTimeout(() => {
+      if (!settled && audio.readyState >= 2) finish(true);
+      else if (!settled) finish(false);
+    }, 2500);
+  });
 }
 
 async function ensurePurrClip(): Promise<HTMLAudioElement | null> {
   if (purrReady === false) return null;
   if (purrElement && purrReady) return purrElement;
+  if (purrLoading) return purrLoading;
 
-  for (const src of PURR_CLIP_CANDIDATES) {
-    try {
-      const res = await fetch(src, { method: 'HEAD' });
-      if (!res.ok) continue;
-      const audio = new Audio(src);
-      audio.preload = 'auto';
-      audio.volume = 0.85;
-      purrElement = audio;
-      purrReady = true;
-      return audio;
-    } catch {
-      /* try next */
+  purrLoading = (async () => {
+    for (const src of [PURR_CLIP, ...PURR_CLIP_FALLBACKS]) {
+      const audio = await tryLoadClip(src);
+      if (audio) {
+        purrElement = audio;
+        purrReady = true;
+        return audio;
+      }
     }
+    purrReady = false;
+    return null;
+  })();
+
+  try {
+    return await purrLoading;
+  } finally {
+    purrLoading = null;
   }
-  purrReady = false;
-  return null;
 }
 
 function synthTone(kind: 'pet' | 'yarn' | 'wake' | 'purr') {
