@@ -249,8 +249,15 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   font-family: var(--mono);
   letter-spacing: 0.18em;
   font-size: 12px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
-.desk-brand-btn small { color: var(--muted); letter-spacing: 0.04em; font-size: 12px; }
+.desk-brand-btn small {
+  color: rgba(255, 255, 255, 0.82);
+  letter-spacing: 0.04em;
+  font-size: 12px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
 .desk-hint {
   position: absolute;
   right: 28px;
@@ -289,13 +296,18 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  color: var(--text);
+  /* Labels sit on wallpaper — keep them light even in White/XP themes. */
+  color: #f5f7ff;
 }
 .desk-icon span:last-child {
   font-size: 12px;
   line-height: 1.25;
   text-align: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+  color: #fff;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.95),
+    0 0 8px rgba(0, 0, 0, 0.55),
+    0 0 1px rgba(0, 0, 0, 0.9);
 }
 .desk-icon-glyph {
   width: 54px;
@@ -929,6 +941,44 @@ html[data-theme="xp"] .win-close i::after { border-color: #fff; }
 html[data-theme="xp"] .win-body {
   background: #fff;
   color: #1a1a1a;
+}
+html[data-theme="xp"] .win-body,
+html[data-theme="xp"] .pc,
+html[data-theme="xp"] .pc-bar button,
+html[data-theme="xp"] .pc-file,
+html[data-theme="xp"] .pc-preview,
+html[data-theme="xp"] .pc-preview h3,
+html[data-theme="xp"] .pc-empty {
+  color: #1a1a1a;
+}
+html[data-theme="xp"] .pc-file small,
+html[data-theme="xp"] .pc-preview .kicker,
+html[data-theme="xp"] .pc-bar button:disabled,
+html[data-theme="xp"] .muted {
+  color: #4a4a4a;
+}
+html[data-theme="xp"] .desk-icon-glyph {
+  background: #fff;
+  border-color: #7a9acd;
+  color: #0a246a;
+}
+html[data-theme="white"] .desk-icon-glyph {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(27, 36, 55, 0.2);
+  color: #1b2437;
+}
+html[data-theme="white"] .win-body,
+html[data-theme="white"] .pc,
+html[data-theme="white"] .pc-bar button,
+html[data-theme="white"] .pc-file,
+html[data-theme="white"] .pc-preview,
+html[data-theme="white"] .pc-preview h3 {
+  color: #1b2437;
+}
+html[data-theme="white"] .pc-file small,
+html[data-theme="white"] .pc-preview .kicker,
+html[data-theme="white"] .muted {
+  color: #5b657a;
 }
 html[data-theme="xp"] .start-menu {
   border: 1px solid #0831d0;

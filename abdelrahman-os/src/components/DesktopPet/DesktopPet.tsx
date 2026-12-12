@@ -297,17 +297,30 @@ export function DesktopPet() {
       const runtime = runtimeRef.current;
       if (runtime) runtime.ballHeld = false;
       const petW = petPixelSize(prefsRef.current.size);
-      const dropX =
-        spawnMode === 'drop'
-          ? Math.min(Math.max(40, (runtime?.x ?? 80) + petW * 0.5 + (runtime?.facing === 1 ? 36 : -36)), bounds.width - 40)
-          : Math.min(Math.max(16, (runtime?.x ?? 80) + (runtime?.facing === 1 ? petW + 120 : -120)), bounds.width - 16);
-      const dropY =
-        spawnMode === 'drop' ? 28 + Math.random() * 36 : Math.min(Math.max(16, (runtime?.y ?? 80) + petW * 0.55), bounds.height - 16);
+      const margin = 48;
+      const maxX = Math.max(margin + 8, bounds.width - margin);
+      const topBand = Math.max(36, Math.min(160, bounds.height * 0.28));
+      const petCx = (runtime?.x ?? 0) + petW * 0.5;
+      const petCy = (runtime?.y ?? 0) + petW * 0.5;
+      let dropX = margin + Math.random() * (maxX - margin);
+      let dropY = 18 + Math.random() * topBand;
+      // Pick a random sky drop that isn't right on top of Yuki.
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        const candidateX = margin + Math.random() * (maxX - margin);
+        const candidateY = 18 + Math.random() * topBand;
+        if (Math.hypot(candidateX - petCx, candidateY - petCy) > petW * 1.35) {
+          dropX = candidateX;
+          dropY = candidateY;
+          break;
+        }
+        dropX = candidateX;
+        dropY = candidateY;
+      }
       const ball = createWoolBall(
         dropX,
         dropY,
-        spawnMode === 'throw' ? (runtime?.facing === 1 ? 0.35 : -0.35) : (Math.random() - 0.5) * 0.1,
-        spawnMode === 'drop' ? 0.08 : -0.08,
+        spawnMode === 'throw' ? (Math.random() < 0.5 ? -0.28 : 0.28) : (Math.random() - 0.5) * 0.16,
+        spawnMode === 'drop' ? 0.06 + Math.random() * 0.08 : -0.05,
       );
       setYarn(ball);
       yarnRef.current = ball;
