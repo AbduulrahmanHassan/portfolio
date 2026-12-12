@@ -20,6 +20,8 @@ export type YarnBall = {
   born: number;
   dragging: boolean;
   resting: boolean;
+  /** Held in Yuki's paws — independent physics disabled. */
+  held: boolean;
 };
 
 export type PetPrefs = {
@@ -50,7 +52,13 @@ export type PetBehaviorMode =
   | 'play'
   | 'chase'
   | 'carried'
-  | 'fall';
+  | 'fall'
+  | 'catch'
+  | 'hold'
+  | 'sleepy'
+  | 'sleepBall'
+  | 'wake'
+  | 'release';
 
 export type PetRuntime = {
   mode: PetBehaviorMode;
@@ -68,4 +76,15 @@ export type PetRuntime = {
   vx: number;
   /** Vertical velocity while falling after a drop. */
   vy: number;
+  /** True while the wool ball is attached to Yuki. */
+  ballHeld: boolean;
+  /** Ignore auto-catch until this timestamp (performance.now). */
+  catchCooldownUntil: number;
+};
+
+export type YarnSense = {
+  x: number;
+  y: number;
+  held: boolean;
+  dragging: boolean;
 };

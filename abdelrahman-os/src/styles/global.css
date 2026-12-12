@@ -124,6 +124,7 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   cursor: grab;
   touch-action: none;
   will-change: transform;
+  z-index: 3;
 }
 .pet-hit:active { cursor: grabbing; }
 .pet-sprite {
@@ -180,7 +181,21 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   box-shadow: 0 2px 6px #0006, inset 0 0 0 1px #0002;
   animation: pet-yarn-pop 280ms ease-out;
 }
-.pet-yarn.is-dragging { cursor: grabbing; animation: none; transform: scale(1.08); }
+.pet-yarn.is-dragging { cursor: grabbing; animation: none; transform: scale(1.08); z-index: 5; }
+.pet-yarn.is-held {
+  z-index: 4;
+  animation: none;
+  box-shadow: 0 1px 3px #0005, inset 0 0 0 1px #0002;
+  pointer-events: auto;
+}
+.pet-hit.is-hug-sleep {
+  animation: pet-hug-breathe 2.8s ease-in-out infinite;
+}
+@keyframes pet-hug-breathe {
+  0%, 100% { transform: translate(var(--pet-x), var(--pet-y)) translateY(0) scale(1); }
+  50% { transform: translate(var(--pet-x), var(--pet-y)) translateY(1px) scale(1.025); }
+}
+.force-reduce .pet-hit.is-hug-sleep { animation: none !important; }
 .pet-settings-play {
   margin-top: 12px;
 }

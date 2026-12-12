@@ -16,6 +16,7 @@ export function createWoolBall(x: number, y: number, vx = 0, vy = 0): YarnBall {
     born: performance.now(),
     dragging: false,
     resting: false,
+    held: false,
   };
 }
 
@@ -24,7 +25,10 @@ export function tickWoolBall(
   dt: number,
   bounds: { width: number; height: number },
 ): YarnBall {
-  if (ball.dragging) return { ...ball, resting: false };
+  // Held in paws or dragged by the user — no independent physics.
+  if (ball.dragging || ball.held) {
+    return { ...ball, vx: 0, vy: 0, resting: false };
+  }
 
   let { x, y, vx, vy, resting } = ball;
   const floor = bounds.height - BALL_R - 2;
@@ -72,6 +76,7 @@ export function tickWoolBall(
 }
 
 export function nudgeWoolBall(ball: YarnBall, fromX: number, fromY: number, strength = 0.22): YarnBall {
+  if (ball.held || ball.dragging) return ball;
   const dx = ball.x - fromX;
   const dy = ball.y - fromY;
   const dist = Math.hypot(dx, dy) || 1;
@@ -80,6 +85,17 @@ export function nudgeWoolBall(ball: YarnBall, fromX: number, fromY: number, stre
     vx: ball.vx + (dx / dist) * strength,
     vy: ball.vy + (dy / dist) * strength * 0.35 - 0.08,
     resting: false,
+  };
+}
+
+export function releaseWoolBall(ball: YarnBall, vx = 0, vy = 0): YarnBall {
+  return {
+    ...ball,
+    held: false,
+    dragging: false,
+    resting: false,
+    vx,
+    vy,
   };
 }
 

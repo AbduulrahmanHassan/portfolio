@@ -1,5 +1,5 @@
 import { catSheetMeta, type CatAnimName } from './catSheetMeta';
-import type { PetAnimName, PetBehaviorMode, PetRuntime } from './petTypes';
+import type { PetAnimName, PetBehaviorMode, PetRuntime, YarnSense } from './petTypes';
 
 export type BehaviorInput = {
   dt: number;
@@ -9,12 +9,37 @@ export type BehaviorInput = {
   speed: number;
   autonomous: boolean;
   reducedMotion: boolean;
-  yarn: { x: number; y: number } | null;
+  yarn: YarnSense | null;
   mobile: boolean;
+};
+
+export type BehaviorTickResult = {
+  footstep: boolean;
+  /** Just entered the catch state this frame. */
+  startedCatch: boolean;
+  /** Ball should snap/follow the paw attach point. */
+  attachBall: boolean;
+  /** Release held ball physics exactly once. */
+  releaseBall: boolean;
+  /** Soft purr while cuddling the ball asleep. */
+  sleepPurr: boolean;
 };
 
 const FALL_GRAVITY = 0.0024;
 const FALL_AIR = 0.9985;
+
+/** Modes where chase must never interrupt. */
+const BALL_LOCK_MODES: ReadonlySet<PetBehaviorMode> = new Set([
+  'catch',
+  'hold',
+  'play',
+  'sleepy',
+  'sleepBall',
+  'wake',
+  'release',
+  'carried',
+  'fall',
+]);
 
 function rand(min: number, max: number) {
   return min + Math.random() * (max - min);
@@ -42,10 +67,14 @@ export function animForMode(mode: PetBehaviorMode): PetAnimName {
     case 'chase':
       return 'run';
     case 'sit':
+    case 'hold':
+    case 'sleepy':
       return 'sit';
     case 'sleep':
+    case 'sleepBall':
       return 'sleep';
     case 'stretch':
+    case 'wake':
       return 'stretch';
     case 'groom':
       return 'groom';
@@ -54,11 +83,14 @@ export function animForMode(mode: PetBehaviorMode): PetAnimName {
     case 'surprised':
       return 'surprised';
     case 'play':
+    case 'catch':
       return 'play';
     case 'carried':
       return 'carried';
     case 'fall':
       return 'surprised';
+    case 'release':
+      return 'happy';
     default:
       return 'idle';
   }
@@ -79,6 +111,8 @@ export function createRuntime(x: number, y: number, facing: 1 | -1): PetRuntime 
     held: false,
     vx: 0,
     vy: 0,
+    ballHeld: false,
+    catchCooldownUntil: 0,
   };
 }
 
@@ -156,9 +190,16 @@ function advanceFrame(runtime: PetRuntime, dt: number) {
   const next = runtime.frame + 1;
   if (next >= meta.frames) {
     if (meta.loop) runtime.frame = 0;
-    else if (runtime.mode === 'stretch' || runtime.mode === 'groom' || runtime.mode === 'happy' || runtime.mode === 'surprised') {
-      /* finished one-shot — settle in idle briefly */
+    else if (
+      runtime.mode === 'stretch' ||
+      runtime.mode === 'groom' ||
+      runtime.mode === 'happy' ||
+      runtime.mode === 'surprised'
+    ) {
       setMode(runtime, 'idle', rand(1200, 2400));
+    } else if (runtime.mode === 'wake' || runtime.mode === 'release') {
+      /* completed by mode duration handler */
+      runtime.frame = meta.frames - 1;
     } else {
       runtime.frame = meta.frames - 1;
     }
@@ -167,15 +208,67 @@ function advanceFrame(runtime: PetRuntime, dt: number) {
   }
 }
 
-/** Paw-sized catch zone — must almost touch the wool, not merely overlap the sprite box. */
-function touchingYarn(runtime: PetRuntime, input: BehaviorInput, yarn: { x: number; y: number }) {
-  const pawX = runtime.x + input.petW * 0.5;
-  const pawY = runtime.y + input.petH * 0.86;
-  const dx = Math.abs(yarn.x - pawX);
-  const dy = Math.abs(yarn.y - pawY);
-  const catchX = Math.max(9, input.petW * 0.16);
-  const catchY = Math.max(11, input.petH * 0.2);
-  return dx <= catchX && dy <= catchY;
+/**
+ * Generous catch zone covering belly, chest, and under the sprite.
+ * Uses AABB overlap OR proximity — not exclusive center-to-center distance.
+ */
+export function inCatchZone(
+  runtime: PetRuntime,
+  petW: number,
+  petH: number,
+  yarn: { x: number; y: number },
+): boolean {
+  const bodyLeft = runtime.x + petW * 0.08;
+  const bodyRight = runtime.x + petW * 0.92;
+  const bodyTop = runtime.y + petH * 0.28;
+  const bodyBottom = runtime.y + petH + 14;
+  const overlapsBody = yarn.x >= bodyLeft && yarn.x <= bodyRight && yarn.y >= bodyTop && yarn.y <= bodyBottom;
+
+  const catchX = runtime.x + petW * 0.5;
+  const catchY = runtime.y + petH * 0.72;
+  const radius = Math.max(30, petW * 0.5);
+  const near = Math.hypot(yarn.x - catchX, yarn.y - catchY) <= radius;
+
+  return overlapsBody || near;
+}
+
+/** Natural paw / hug attach point for the held wool ball. */
+export function ballAttachPoint(
+  runtime: PetRuntime,
+  petW: number,
+  petH: number,
+): { x: number; y: number } {
+  const facing = runtime.facing;
+  let ox = facing === 1 ? 0.56 : 0.44;
+  let oy = 0.74;
+
+  switch (runtime.mode) {
+    case 'catch':
+      ox = facing === 1 ? 0.6 : 0.4;
+      oy = 0.82;
+      break;
+    case 'hold':
+    case 'play':
+      ox = facing === 1 ? 0.55 : 0.45;
+      oy = 0.72;
+      break;
+    case 'sleepy':
+      ox = 0.5;
+      oy = 0.78;
+      break;
+    case 'sleepBall':
+      ox = 0.5;
+      oy = 0.8;
+      break;
+    case 'wake':
+      ox = facing === 1 ? 0.54 : 0.46;
+      oy = 0.7;
+      break;
+    default:
+      break;
+  }
+
+  return { x: runtime.x + petW * ox, y: runtime.y + petH * oy };
 }
 
 export function forceMode(runtime: PetRuntime, mode: PetBehaviorMode, duration: number) {
@@ -187,17 +280,45 @@ export function forceMode(runtime: PetRuntime, mode: PetBehaviorMode, duration: 
   setMode(runtime, mode, duration);
 }
 
-export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): { footstep: boolean; reachedYarn: boolean } {
-  let footstep = false;
-  let reachedYarn = false;
+/** Interrupt ball-hug flow and prepare a clean release. */
+export function beginWakeFromBall(runtime: PetRuntime) {
+  if (!runtime.ballHeld && runtime.mode !== 'sleepBall' && runtime.mode !== 'sleepy' && runtime.mode !== 'play' && runtime.mode !== 'hold' && runtime.mode !== 'catch') {
+    forceMode(runtime, 'stretch', 1600);
+    return;
+  }
+  forceMode(runtime, 'wake', 1700);
+}
+
+export function beginReleaseBall(runtime: PetRuntime) {
+  forceMode(runtime, 'release', 500);
+}
+
+function enterCatch(runtime: PetRuntime): void {
+  runtime.vx = 0;
+  runtime.targetX = null;
+  runtime.ballHeld = true;
+  setMode(runtime, 'catch', rand(700, 1000));
+}
+
+export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): BehaviorTickResult {
+  const result: BehaviorTickResult = {
+    footstep: false,
+    startedCatch: false,
+    attachBall: false,
+    releaseBall: false,
+    sleepPurr: false,
+  };
+
   runtime.modeElapsed += input.dt;
   clampX(runtime, input.bounds, input.petW);
 
   if (runtime.held) {
     runtime.anim = 'carried';
     runtime.vy = 0;
+    // Keep ball attached while being carried if she already held it.
+    result.attachBall = runtime.ballHeld;
     advanceFrame(runtime, input.dt);
-    return { footstep, reachedYarn };
+    return result;
   }
 
   const floor = groundY(input.bounds, input.petH);
@@ -209,40 +330,135 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): { foots
     runtime.x += runtime.vx * input.dt;
     runtime.y += runtime.vy * input.dt;
     clampX(runtime, input.bounds, input.petW);
+    result.attachBall = runtime.ballHeld;
     if (runtime.y >= floor) {
       runtime.y = floor;
       runtime.vy = 0;
       runtime.vx *= 0.25;
-      setMode(runtime, 'sit', 1600);
+      if (runtime.ballHeld) setMode(runtime, 'hold', 1200);
+      else setMode(runtime, 'sit', 1600);
     } else {
       runtime.anim = 'surprised';
       advanceFrame(runtime, input.dt);
-      return { footstep, reachedYarn };
+      return result;
     }
   } else if (runtime.y < floor - 1.5) {
-    // Anything left floating drops to the taskbar line.
     runtime.vy = Math.max(runtime.vy, 0.08);
     forceMode(runtime, 'fall', 999999);
+    result.attachBall = runtime.ballHeld;
     advanceFrame(runtime, input.dt);
-    return { footstep, reachedYarn };
+    return result;
   } else {
     runtime.y = floor;
     runtime.vy = 0;
   }
 
-  if (input.yarn && runtime.mode !== 'sleep' && runtime.mode !== 'carried' && runtime.mode !== 'fall') {
-    const pawX = runtime.x + input.petW * 0.5;
-    const dx = input.yarn.x - pawX;
-    if (!touchingYarn(runtime, input, input.yarn)) {
+  const yarn = input.yarn;
+
+  // --- Catch detection has priority over chase ---
+  const catchCooling = performance.now() < runtime.catchCooldownUntil;
+  if (
+    yarn &&
+    !yarn.dragging &&
+    !yarn.held &&
+    !runtime.ballHeld &&
+    !catchCooling &&
+    !BALL_LOCK_MODES.has(runtime.mode) &&
+    runtime.mode !== 'sleep'
+  ) {
+    const closingIn =
+      Math.sign(yarn.x - (runtime.x + input.petW * 0.5)) === Math.sign(runtime.vx || runtime.facing) ||
+      Math.abs(runtime.vx) < 0.01;
+    const inZone = inCatchZone(runtime, input.petW, input.petH, yarn);
+    // Relative velocity softens the need for an exact pixel stop.
+    const softCatch =
+      inZone ||
+      (closingIn &&
+        Math.abs(yarn.x - (runtime.x + input.petW * 0.5)) < Math.max(36, input.petW * 0.55) &&
+        yarn.y > runtime.y + input.petH * 0.35 &&
+        yarn.y < runtime.y + input.petH + 18);
+
+    if (softCatch || inZone) {
+      enterCatch(runtime);
+      result.startedCatch = true;
+      result.attachBall = true;
+    } else {
+      const pawX = runtime.x + input.petW * 0.5;
+      const dx = yarn.x - pawX;
       runtime.facing = dx >= 0 ? 1 : -1;
-      runtime.targetX = input.yarn.x - input.petW / 2;
-      if (runtime.mode !== 'chase' && runtime.mode !== 'play') setMode(runtime, 'chase', 14000);
-      else if (runtime.mode === 'play') setMode(runtime, 'chase', 8000);
-    } else if (runtime.mode !== 'play') {
-      reachedYarn = true;
-      runtime.vx *= 0.15;
-      setMode(runtime, 'play', rand(2800, 4800));
+      runtime.targetX = yarn.x - input.petW / 2;
+      if (runtime.mode !== 'chase') setMode(runtime, 'chase', 14000);
     }
+  }
+
+  // Held-ball lifecycle — never chase while attached.
+  if (runtime.ballHeld || BALL_LOCK_MODES.has(runtime.mode)) {
+    if (
+      runtime.mode === 'catch' ||
+      runtime.mode === 'hold' ||
+      runtime.mode === 'play' ||
+      runtime.mode === 'sleepy' ||
+      runtime.mode === 'sleepBall' ||
+      runtime.mode === 'wake'
+    ) {
+      result.attachBall = true;
+      runtime.ballHeld = true;
+      runtime.vx = 0;
+      runtime.targetX = null;
+    }
+
+    if (runtime.mode === 'sleepBall') {
+      // Occasional soft purr cue for the audio layer.
+      if (Math.floor(runtime.modeElapsed / 4200) !== Math.floor((runtime.modeElapsed - input.dt) / 4200)) {
+        result.sleepPurr = true;
+      }
+    }
+
+    if (runtime.modeElapsed >= runtime.modeDuration) {
+      switch (runtime.mode) {
+        case 'catch':
+          setMode(runtime, 'hold', rand(700, 1100));
+          break;
+        case 'hold':
+          setMode(runtime, 'play', rand(3200, 5200));
+          break;
+        case 'play':
+          setMode(runtime, 'sleepy', rand(1400, 2200));
+          break;
+        case 'sleepy':
+          setMode(runtime, 'sleepBall', rand(10000, 16000));
+          break;
+        case 'sleepBall':
+          setMode(runtime, 'wake', 1700);
+          break;
+        case 'wake':
+          setMode(runtime, 'release', 420);
+          break;
+        case 'release':
+          runtime.ballHeld = false;
+          runtime.catchCooldownUntil = performance.now() + 2800;
+          result.releaseBall = true;
+          result.attachBall = false;
+          setMode(runtime, 'happy', 1100);
+          break;
+        default:
+          break;
+      }
+    }
+
+    // Keep attach flag through transitions that still hold the ball.
+    if (runtime.ballHeld && runtime.mode !== 'release') result.attachBall = true;
+
+    const desired = animForMode(runtime.mode);
+    if (runtime.anim !== desired) {
+      runtime.anim = desired;
+      runtime.frame = 0;
+      runtime.frameElapsed = 0;
+    }
+    advanceFrame(runtime, input.dt);
+    clampX(runtime, input.bounds, input.petW);
+    if (runtime.mode !== 'fall' && runtime.mode !== 'carried') runtime.y = floor;
+    return result;
   }
 
   if (runtime.mode === 'wander' || runtime.mode === 'chase') {
@@ -261,11 +477,17 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): { foots
       runtime.x = target;
       runtime.vx *= 0.35;
       if (runtime.mode === 'wander') setMode(runtime, 'idle', rand(1600, 3600));
+      // If chase arrived at X and ball is still nearby, catch immediately.
+      if (runtime.mode === 'chase' && yarn && !yarn.dragging && inCatchZone(runtime, input.petW, input.petH, yarn)) {
+        enterCatch(runtime);
+        result.startedCatch = true;
+        result.attachBall = true;
+      }
     } else {
       runtime.x += step;
     }
     if (Math.abs(runtime.x - before) > 0.5 && Math.floor(runtime.modeElapsed / 160) !== Math.floor((runtime.modeElapsed - input.dt) / 160)) {
-      footstep = runtime.mode === 'wander' || runtime.mode === 'chase';
+      result.footstep = runtime.mode === 'wander' || runtime.mode === 'chase';
     }
   } else if (runtime.mode !== 'carried' && runtime.mode !== 'fall') {
     runtime.vx *= Math.pow(0.9, input.dt / 16);
@@ -278,20 +500,9 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): { foots
     runtime.mode !== 'carried' &&
     runtime.mode !== 'fall'
   ) {
-    if (runtime.mode === 'play') {
-      // Occasionally chase again if the ball is still around; otherwise settle happily.
-      if (input.yarn && Math.random() < 0.45) {
-        runtime.targetX = input.yarn.x - input.petW / 2;
-        setMode(runtime, 'chase', 6000);
-      } else {
-        setMode(runtime, 'happy', 1200);
-      }
-    } else {
-      chooseNext(runtime, input);
-    }
+    chooseNext(runtime, input);
   }
 
-  // Keep anim in sync if mode already matches desired anim (avoid restart).
   const desired = animForMode(runtime.mode);
   if (runtime.anim !== desired) {
     runtime.anim = desired;
@@ -302,5 +513,5 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): { foots
   advanceFrame(runtime, input.dt);
   clampX(runtime, input.bounds, input.petW);
   if (runtime.mode !== 'fall' && runtime.mode !== 'carried') runtime.y = floor;
-  return { footstep, reachedYarn };
+  return result;
 }
