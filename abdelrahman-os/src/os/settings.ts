@@ -1,6 +1,7 @@
 import { portfolioConfig } from '../data/portfolio.config';
 import { wallpapers } from '../data/wallpapers';
 import type { Settings, WallpaperFit } from '../data/types';
+import { isThemeId, themeById } from './themes';
 
 export const SETTINGS_KEY = 'aos-settings-v2';
 const LEGACY_SETTINGS_KEY = 'aos-settings-v1';
@@ -20,6 +21,7 @@ export const defaultSettings: Settings = {
   wallpaperBrightness: portfolioConfig.defaultWallpaper.brightness,
   wallpaperOverlay: portfolioConfig.defaultWallpaper.overlay,
   wallpaperBlur: portfolioConfig.defaultWallpaper.blur,
+  theme: 'blue',
   accent: 'blue',
   sound: false,
   motion: 'system',
@@ -76,6 +78,7 @@ export function normalizeSettings(input: Legacy | null | undefined): Settings {
   next.wallpaperOverlay = clamp(raw.wallpaperOverlay, 0, 0.75, defaultSettings.wallpaperOverlay);
   next.wallpaperBlur = clamp(raw.wallpaperBlur, 0, 16, defaultSettings.wallpaperBlur);
 
+  next.theme = isThemeId(raw.theme) ? raw.theme : 'blue';
   if (next.accent !== 'blue' && next.accent !== 'purple' && next.accent !== 'ice') next.accent = 'blue';
   if (next.motion !== 'system' && next.motion !== 'full' && next.motion !== 'reduced') next.motion = 'system';
   next.sound = raw.sound === true;
@@ -121,13 +124,25 @@ export function saveSettings(settings: Settings): void {
 
 export function applySettings(settings: Settings): void {
   const root = document.documentElement;
+  const theme = themeById[settings.theme] ?? themeById.blue;
+  root.dataset.theme = theme.id;
   root.dataset.accent = settings.accent;
   root.dataset.companion = settings.companion ? 'on' : 'off';
   root.classList.toggle('force-motion', settings.motion === 'full');
   root.classList.toggle('force-reduce', settings.motion === 'reduced');
-  const [accent, accent2] = accents[settings.accent];
-  root.style.setProperty('--accent', accent);
-  root.style.setProperty('--accent-2', accent2);
+  root.style.colorScheme = theme.colorScheme;
+
+  for (const [key, value] of Object.entries(theme.vars)) {
+    root.style.setProperty(key, value);
+  }
+
+  // Original Blue keeps the classic accent swatches as a secondary tint.
+  if (theme.id === 'blue') {
+    const [accent, accent2] = accents[settings.accent];
+    root.style.setProperty('--accent', accent);
+    root.style.setProperty('--accent-2', accent2);
+    root.style.setProperty('--start-accent', accent);
+  }
 }
 
 export function motionReduced(settings: Settings): boolean {

@@ -67,6 +67,7 @@ export function createRuntime(x: number, y: number, facing: 1 | -1): PetRuntime 
     modeDuration: rand(1800, 4200),
     targetX: null,
     held: false,
+    vx: 0,
   };
 }
 
@@ -175,15 +176,19 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): { foots
     return { footstep, reachedYarn };
   }
 
-  if (input.yarn && runtime.mode !== 'play') {
+  if (input.yarn && runtime.mode !== 'sleep' && runtime.mode !== 'carried') {
     const dx = input.yarn.x - (runtime.x + input.petW / 2);
-    if (Math.abs(dx) > 18) {
+    const dy = input.yarn.y - (runtime.y + input.petH * 0.65);
+    const dist = Math.hypot(dx, dy);
+    if (dist > 28) {
       runtime.facing = dx >= 0 ? 1 : -1;
       runtime.targetX = input.yarn.x - input.petW / 2;
-      if (runtime.mode !== 'chase') setMode(runtime, 'chase', 10000);
-    } else {
+      if (runtime.mode !== 'chase' && runtime.mode !== 'play') setMode(runtime, 'chase', 14000);
+      else if (runtime.mode === 'play') setMode(runtime, 'chase', 8000);
+    } else if (runtime.mode !== 'play') {
       reachedYarn = true;
-      setMode(runtime, 'play', rand(2200, 3600));
+      runtime.vx *= 0.2;
+      setMode(runtime, 'play', rand(2800, 4800));
     }
   }
 
@@ -191,22 +196,38 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): { foots
     const target = runtime.targetX ?? runtime.x;
     const dir = target >= runtime.x ? 1 : -1;
     runtime.facing = dir as 1 | -1;
-    const step = (runtime.mode === 'chase' ? 0.12 : 0.055) * input.speed * input.dt;
+    const maxSpeed = (runtime.mode === 'chase' ? 0.14 : 0.055) * input.speed;
+    const accel = (runtime.mode === 'chase' ? 0.0009 : 0.00035) * input.speed;
+    const desired = dir * maxSpeed;
+    if (runtime.vx < desired) runtime.vx = Math.min(desired, runtime.vx + accel * input.dt);
+    else if (runtime.vx > desired) runtime.vx = Math.max(desired, runtime.vx - accel * input.dt);
+
     const before = runtime.x;
-    if (Math.abs(target - runtime.x) <= step) {
+    const step = runtime.vx * input.dt;
+    if (Math.abs(target - runtime.x) <= Math.max(1.5, Math.abs(step))) {
       runtime.x = target;
+      runtime.vx *= 0.35;
       if (runtime.mode === 'wander') setMode(runtime, 'idle', rand(1600, 3600));
     } else {
-      runtime.x += dir * step;
+      runtime.x += step;
     }
     if (Math.abs(runtime.x - before) > 0.5 && Math.floor(runtime.modeElapsed / 160) !== Math.floor((runtime.modeElapsed - input.dt) / 160)) {
       footstep = runtime.mode === 'wander' || runtime.mode === 'chase';
     }
+  } else if (runtime.mode !== 'carried') {
+    runtime.vx *= Math.pow(0.9, input.dt / 16);
+    if (Math.abs(runtime.vx) < 0.002) runtime.vx = 0;
   }
 
   if (runtime.modeElapsed >= runtime.modeDuration && runtime.mode !== 'chase' && runtime.mode !== 'carried') {
     if (runtime.mode === 'play') {
-      setMode(runtime, 'happy', 1200);
+      // Occasionally chase again if the ball is still around; otherwise settle happily.
+      if (input.yarn && Math.random() < 0.45) {
+        runtime.targetX = input.yarn.x - input.petW / 2;
+        setMode(runtime, 'chase', 6000);
+      } else {
+        setMode(runtime, 'happy', 1200);
+      }
     } else {
       chooseNext(runtime, input);
     }

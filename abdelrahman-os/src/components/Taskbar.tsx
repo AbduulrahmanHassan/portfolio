@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { apps } from '../data/apps';
 import { useOs } from '../os/OsContext';
+import { themes } from '../os/themes';
 import { cx } from '../utils/format';
 import { CoreMark, Glyph } from './Icons';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 export function Taskbar() {
   const {
@@ -65,6 +67,7 @@ export function Taskbar() {
         ))}
       </div>
       <div className="task-tray">
+        <ThemeSwitcher />
         <button
           type="button"
           className="task-sound"
@@ -100,11 +103,6 @@ function Clock({ open, onToggle }: { open: boolean; onToggle: () => void }) {
 
 function QuickSettings() {
   const { settings, patchSettings, openApp, setQuickOpen } = useOs();
-  const accents = [
-    { id: 'blue', label: 'Blue' },
-    { id: 'purple', label: 'Purple' },
-    { id: 'ice', label: 'Ice' },
-  ] as const;
   return (
     <div className="quick-panel" role="dialog" aria-label="Quick settings">
       <p className="kicker">Quick settings</p>
@@ -120,15 +118,18 @@ function QuickSettings() {
           <i />
         </button>
       </div>
-      <div className="quick-swatches">
-        {accents.map((accent) => (
+      <p className="kicker">Theme</p>
+      <div className="quick-swatches theme-quick">
+        {themes.map((theme) => (
           <button
-            key={accent.id}
+            key={theme.id}
             type="button"
-            className={cx('swatch', `is-${accent.id}`, settings.accent === accent.id && 'is-on')}
-            aria-label={`${accent.label} accent`}
-            aria-pressed={settings.accent === accent.id}
-            onClick={() => patchSettings({ accent: accent.id }, 'Accent updated.')}
+            className={cx('swatch', settings.theme === theme.id && 'is-on')}
+            aria-label={theme.label}
+            aria-pressed={settings.theme === theme.id}
+            title={theme.label}
+            style={{ background: `linear-gradient(135deg, ${theme.swatches[0]}, ${theme.swatches[1]})` }}
+            onClick={() => patchSettings({ theme: theme.id }, `Theme: ${theme.label}.`)}
           />
         ))}
       </div>

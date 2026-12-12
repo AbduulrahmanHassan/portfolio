@@ -80,7 +80,7 @@ export function createArchive(): FsNode {
         'Interests',
       ),
     ]),
-    folder('projects', 'Projects', projectFiles, `${projects.length} records`),
+    folder('projects', 'Projects', projectFiles),
     folder(
       'games-folder',
       'Game Development',

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { apps, desktopOrder } from '../data/apps';
 import type { AccentId, MotionPref } from '../data/types';
 import { PetSettings, PET_EVENT, defaultPetPrefs, loadPetPrefs, savePetPrefs, type PetPrefs } from '../components/DesktopPet';
+import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { desktopRect } from '../os/bounds';
 import { useOs } from '../os/OsContext';
 import { cx } from '../utils/format';
@@ -74,21 +75,29 @@ export default function Settings() {
       <WallpaperPanel />
       <PetSettings prefs={petPrefs} onChange={onPetChange} onResetPosition={onResetPetPosition} />
       <section>
-        <h3>Accent</h3>
-        <div className="quick-swatches">
-          {accents.map((accent) => (
-            <button
-              key={accent.id}
-              type="button"
-              className={cx('swatch', `is-${accent.id}`, settings.accent === accent.id && 'is-on')}
-              aria-pressed={settings.accent === accent.id}
-              onClick={() => patchSettings({ accent: accent.id }, 'Accent updated.')}
-            >
-              {accent.label}
-            </button>
-          ))}
-        </div>
+        <h3>Appearance</h3>
+        <p className="muted">Choose a full OS theme. Changes apply instantly and are remembered.</p>
+        <ThemeSwitcher variant="panel" />
       </section>
+      {settings.theme === 'blue' && (
+        <section>
+          <h3>Accent</h3>
+          <p className="muted">Accent tint for the Original Blue theme.</p>
+          <div className="quick-swatches">
+            {accents.map((accent) => (
+              <button
+                key={accent.id}
+                type="button"
+                className={cx('swatch', `is-${accent.id}`, settings.accent === accent.id && 'is-on')}
+                aria-pressed={settings.accent === accent.id}
+                onClick={() => patchSettings({ accent: accent.id }, 'Accent updated.')}
+              >
+                {accent.label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       <section className="set-row">
         <div>
           <h3>Sound</h3>

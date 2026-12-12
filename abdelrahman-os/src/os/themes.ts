@@ -1,0 +1,172 @@
+export type ThemeId = 'blue' | 'dark' | 'white' | 'red' | 'black' | 'xp';
+
+export type ThemeDefinition = {
+  id: ThemeId;
+  label: string;
+  description: string;
+  swatches: [string, string, string];
+  vars: Record<string, string>;
+  colorScheme: 'dark' | 'light';
+};
+
+export const themes: ThemeDefinition[] = [
+  {
+    id: 'blue',
+    label: 'Original Blue',
+    description: 'The classic ABDELRAHMAN OS blue look.',
+    swatches: ['#0b1020', '#548cff', '#8b6cff'],
+    colorScheme: 'dark',
+    vars: {
+      '--navy': '#0b1020',
+      '--blue': '#111a30',
+      '--navy-2': '#192442',
+      '--accent': '#548cff',
+      '--accent-2': '#8b6cff',
+      '--text': '#e9edfa',
+      '--muted': '#8994b2',
+      '--line': 'rgba(233, 237, 250, 0.12)',
+      '--line-strong': 'rgba(233, 237, 250, 0.22)',
+      '--shadow': '0 18px 50px rgba(2, 6, 18, 0.45)',
+      '--surface': '#111a30',
+      '--surface-2': '#192442',
+      '--titlebar': '#111a30',
+      '--taskbar-bg': 'rgba(11, 16, 32, 0.92)',
+      '--btn-bg': 'rgba(255,255,255,0.04)',
+      '--start-accent': '#548cff',
+    },
+  },
+  {
+    id: 'dark',
+    label: 'Dark',
+    description: 'Charcoal surfaces with muted grey accents.',
+    swatches: ['#121418', '#8a9099', '#e8eaed'],
+    colorScheme: 'dark',
+    vars: {
+      '--navy': '#0e1013',
+      '--blue': '#171a1f',
+      '--navy-2': '#22262d',
+      '--accent': '#9aa3ad',
+      '--accent-2': '#c5ccd4',
+      '--text': '#e8eaed',
+      '--muted': '#8a9099',
+      '--line': 'rgba(232, 234, 237, 0.1)',
+      '--line-strong': 'rgba(232, 234, 237, 0.2)',
+      '--shadow': '0 18px 50px rgba(0, 0, 0, 0.55)',
+      '--surface': '#171a1f',
+      '--surface-2': '#22262d',
+      '--titlebar': '#1a1e24',
+      '--taskbar-bg': 'rgba(14, 16, 19, 0.94)',
+      '--btn-bg': 'rgba(255,255,255,0.05)',
+      '--start-accent': '#9aa3ad',
+    },
+  },
+  {
+    id: 'white',
+    label: 'White',
+    description: 'Light desktop with dark readable text.',
+    swatches: ['#f4f6fa', '#2f6fed', '#1b2437'],
+    colorScheme: 'light',
+    vars: {
+      '--navy': '#e8ecf4',
+      '--blue': '#ffffff',
+      '--navy-2': '#f3f5fa',
+      '--accent': '#2f6fed',
+      '--accent-2': '#5b8cff',
+      '--text': '#1b2437',
+      '--muted': '#5b657a',
+      '--line': 'rgba(27, 36, 55, 0.12)',
+      '--line-strong': 'rgba(27, 36, 55, 0.22)',
+      '--shadow': '0 18px 44px rgba(40, 55, 90, 0.18)',
+      '--surface': '#ffffff',
+      '--surface-2': '#f3f5fa',
+      '--titlebar': '#f7f9fc',
+      '--taskbar-bg': 'rgba(255, 255, 255, 0.92)',
+      '--btn-bg': 'rgba(27, 36, 55, 0.04)',
+      '--start-accent': '#2f6fed',
+    },
+  },
+  {
+    id: 'red',
+    label: 'Red',
+    description: 'Neutral surfaces with red accents.',
+    swatches: ['#140f10', '#c43b3b', '#f0e8e8'],
+    colorScheme: 'dark',
+    vars: {
+      '--navy': '#120d0e',
+      '--blue': '#1b1416',
+      '--navy-2': '#2a1c1f',
+      '--accent': '#d64545',
+      '--accent-2': '#f07878',
+      '--text': '#f3ecec',
+      '--muted': '#a89295',
+      '--line': 'rgba(243, 236, 236, 0.12)',
+      '--line-strong': 'rgba(243, 236, 236, 0.22)',
+      '--shadow': '0 18px 50px rgba(20, 0, 0, 0.5)',
+      '--surface': '#1b1416',
+      '--surface-2': '#2a1c1f',
+      '--titlebar': '#221619',
+      '--taskbar-bg': 'rgba(18, 13, 14, 0.94)',
+      '--btn-bg': 'rgba(255,255,255,0.04)',
+      '--start-accent': '#d64545',
+    },
+  },
+  {
+    id: 'black',
+    label: 'Black',
+    description: 'Deep black OLED-style surfaces.',
+    swatches: ['#000000', '#2a2a2a', '#f5f5f5'],
+    colorScheme: 'dark',
+    vars: {
+      '--navy': '#000000',
+      '--blue': '#0a0a0a',
+      '--navy-2': '#161616',
+      '--accent': '#d0d0d0',
+      '--accent-2': '#ffffff',
+      '--text': '#f5f5f5',
+      '--muted': '#8d8d8d',
+      '--line': 'rgba(245, 245, 245, 0.1)',
+      '--line-strong': 'rgba(245, 245, 245, 0.2)',
+      '--shadow': '0 18px 50px rgba(0, 0, 0, 0.7)',
+      '--surface': '#0a0a0a',
+      '--surface-2': '#161616',
+      '--titlebar': '#050505',
+      '--taskbar-bg': 'rgba(0, 0, 0, 0.94)',
+      '--btn-bg': 'rgba(255,255,255,0.04)',
+      '--start-accent': '#d0d0d0',
+    },
+  },
+  {
+    id: 'xp',
+    label: 'Windows XP',
+    description: 'Luna-inspired nostalgia without proprietary assets.',
+    swatches: ['#245edb', '#3c8b3c', '#ece9d8'],
+    colorScheme: 'light',
+    vars: {
+      '--navy': '#3a6ea5',
+      '--blue': '#ece9d8',
+      '--navy-2': '#d4d0c8',
+      '--accent': '#245edb',
+      '--accent-2': '#1a4eb5',
+      '--text': '#1a1a1a',
+      '--muted': '#4a4a4a',
+      '--line': 'rgba(26, 26, 26, 0.18)',
+      '--line-strong': 'rgba(26, 26, 26, 0.28)',
+      '--shadow': '2px 2px 0 rgba(0,0,0,0.25)',
+      '--surface': '#ece9d8',
+      '--surface-2': '#ffffff',
+      '--titlebar': 'linear-gradient(180deg, #0a246a 0%, #3a6ea5 8%, #245edb 50%, #1941a5 100%)',
+      '--taskbar-bg': 'linear-gradient(180deg, #3168d5 0%, #245edb 12%, #1941a5 100%)',
+      '--btn-bg': 'linear-gradient(180deg, #ffffff 0%, #ece9d8 100%)',
+      '--start-accent': '#3c8b3c',
+    },
+  },
+];
+
+export const themeById = Object.fromEntries(themes.map((theme) => [theme.id, theme])) as Record<
+  ThemeId,
+  ThemeDefinition
+>;
+
+export function isThemeId(value: unknown): value is ThemeId {
+  return typeof value === 'string' && value in themeById;
+}

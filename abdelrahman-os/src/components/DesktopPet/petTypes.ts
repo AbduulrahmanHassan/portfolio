@@ -11,10 +11,15 @@ export type PetParticle = {
   life: number;
 };
 
+/** Interactive wool / yarn ball with lightweight 2D physics. */
 export type YarnBall = {
   x: number;
   y: number;
+  vx: number;
+  vy: number;
   born: number;
+  dragging: boolean;
+  resting: boolean;
 };
 
 export type PetPrefs = {
@@ -58,4 +63,6 @@ export type PetRuntime = {
   modeDuration: number;
   targetX: number | null;
   held: boolean;
+  /** Horizontal velocity used while chasing / wandering for smoother motion. */
+  vx: number;
 };

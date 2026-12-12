@@ -47,6 +47,7 @@ export type AppId =
   | 'project';
 
 export type AccentId = 'blue' | 'purple' | 'ice';
+export type ThemeId = 'blue' | 'dark' | 'white' | 'red' | 'black' | 'xp';
 export type MotionPref = 'system' | 'full' | 'reduced';
 
 export type Settings = {
@@ -60,6 +61,9 @@ export type Settings = {
   wallpaperBrightness: number;
   wallpaperOverlay: number;
   wallpaperBlur: number;
+  /** Full OS appearance theme. */
+  theme: ThemeId;
+  /** Accent tint used mainly with the Original Blue theme. */
   accent: AccentId;
   sound: boolean;
   motion: MotionPref;

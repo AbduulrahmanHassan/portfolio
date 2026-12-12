@@ -9,6 +9,12 @@
   --line: rgba(233, 237, 250, 0.12);
   --line-strong: rgba(233, 237, 250, 0.22);
   --shadow: 0 18px 50px rgba(2, 6, 18, 0.45);
+  --surface: #111a30;
+  --surface-2: #192442;
+  --titlebar: #111a30;
+  --taskbar-bg: rgba(11, 16, 32, 0.92);
+  --btn-bg: rgba(255,255,255,0.04);
+  --start-accent: #548cff;
   --font: "Outfit", "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --taskbar: 58px;
@@ -160,17 +166,21 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 }
 .pet-yarn {
   position: absolute;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
   border-radius: 50%;
-  pointer-events: none;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  z-index: 2;
   background:
-    radial-gradient(circle at 35% 30%, #fff6 0 18%, transparent 19%),
+    radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 19%),
     repeating-conic-gradient(from 20deg, #e85d7a 0 12deg, #f2a4b6 12deg 24deg);
-  box-shadow: 0 1px 0 #0004, inset 0 0 0 1px #0002;
+  box-shadow: 0 2px 4px #0005, inset 0 0 0 1px #0002;
   animation: pet-yarn-pop 280ms ease-out;
 }
+.pet-yarn.is-dragging { cursor: grabbing; animation: none; transform: scale(1.08); }
 @keyframes pet-yarn-pop {
   from { transform: scale(0.4); opacity: 0.2; }
   to { transform: scale(1); opacity: 1; }
@@ -424,13 +434,13 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   align-items: center;
   gap: 8px;
   padding: 0 10px env(safe-area-inset-bottom);
-  background: #0e1528;
+  background: var(--taskbar-bg);
   border-top: 1px solid var(--line-strong);
   z-index: 30;
 }
 .task-left, .task-apps, .task-tray, .task-pins { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .task-apps { justify-content: center; overflow: auto; }
-.task-start, .task-search, .task-pins button, .task-app, .task-sound, .task-clock {
+.task-start, .task-search, .task-pins button, .task-app, .task-sound, .task-clock, .task-theme {
   border: 0;
   background: transparent;
   color: var(--text);
@@ -442,7 +452,67 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   background: var(--navy-2);
 }
 .task-search { color: var(--muted); border: 1px solid var(--line); min-width: 148px; }
-.task-pins button, .task-sound { width: 36px; display: grid; place-items: center; }
+.task-pins button, .task-sound, .task-theme { width: 36px; display: grid; place-items: center; }
+.task-theme.is-on { background: var(--navy-2); }
+.theme-tray { position: relative; }
+.theme-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: min(280px, 72vw);
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--blue);
+  box-shadow: var(--shadow);
+  z-index: 40;
+}
+.theme-popover ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.theme-popover button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  padding: 8px 10px;
+}
+.theme-popover button.is-on,
+.theme-popover button:hover { border-color: var(--line-strong); background: var(--navy-2); }
+.theme-popover em { font-style: normal; font-size: 11px; color: var(--accent); }
+.theme-swatches { display: inline-flex; gap: 4px; }
+.theme-swatches i {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.25);
+  display: block;
+}
+.theme-swatches.sm i { width: 10px; height: 10px; }
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.theme-card {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--btn-bg);
+  color: var(--text);
+}
+.theme-card.is-on { border-color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+.theme-card strong { font-size: 13px; }
+.theme-card small { color: var(--muted); line-height: 1.35; }
+.theme-quick .swatch { border: 1px solid var(--line-strong); }
 .task-app {
   display: flex;
   align-items: center;
@@ -734,3 +804,105 @@ html.force-reduce *, html.force-reduce *::before, html.force-reduce *::after {
 .os-shell[data-mode="mobile"] .start-body { grid-template-columns: 1fr; }
 .os-shell[data-mode="tablet"] .task-search { min-width: 92px; }
 .os-shell[data-mode="tablet"] .desk-hint { width: min(300px, 40vw); }
+
+/* Theme-driven surfaces */
+.win {
+  background: var(--surface);
+}
+.win-title {
+  background: var(--surface-2);
+}
+.win-body {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent 80px),
+    var(--surface);
+}
+.desk-menu,
+.start-menu,
+.quick-panel {
+  background: var(--surface);
+}
+
+/* Windows XP Luna-inspired theme (original CSS recreation) */
+html[data-theme="xp"] {
+  --radius: 4px;
+  --font: "Tahoma", "Segoe UI", sans-serif;
+}
+html[data-theme="xp"] .os-shell {
+  background: #3a6ea5;
+}
+html[data-theme="xp"] .taskbar {
+  background: linear-gradient(180deg, #3168d5 0%, #245edb 14%, #1941a5 100%);
+  border-top: 1px solid #0831d0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+}
+html[data-theme="xp"] .task-start {
+  background: linear-gradient(180deg, #3ea04a 0%, #2f8a38 45%, #217a2b 100%);
+  border: 1px solid #145a1d;
+  border-radius: 16px 8px 8px 16px;
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.35);
+  padding-inline: 14px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+}
+html[data-theme="xp"] .task-start.is-on,
+html[data-theme="xp"] .task-start:hover {
+  background: linear-gradient(180deg, #4bb556 0%, #348f3d 100%);
+}
+html[data-theme="xp"] .task-search,
+html[data-theme="xp"] .task-app,
+html[data-theme="xp"] .task-clock,
+html[data-theme="xp"] .task-sound,
+html[data-theme="xp"] .task-theme {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(0,0,0,0.18);
+  color: #fff;
+}
+html[data-theme="xp"] .win {
+  border: 3px solid #0a246a;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.25);
+  background: #ece9d8;
+}
+html[data-theme="xp"] .win-title {
+  height: 28px;
+  background: linear-gradient(180deg, #0a246a 0%, #3a6ea5 10%, #245edb 52%, #1941a5 100%);
+  border-bottom: 0;
+  border-image: none;
+  color: #fff;
+}
+html[data-theme="xp"] .win-title h2 {
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.35);
+  font-size: 12px;
+  font-weight: 700;
+}
+html[data-theme="xp"] .win-controls button:hover { background: rgba(255,255,255,0.18); }
+html[data-theme="xp"] .win-min i,
+html[data-theme="xp"] .win-max i,
+html[data-theme="xp"] .win-close i,
+html[data-theme="xp"] .win-close i::after { border-color: #fff; }
+html[data-theme="xp"] .win-body {
+  background: #fff;
+  color: #1a1a1a;
+}
+html[data-theme="xp"] .start-menu {
+  border: 1px solid #0831d0;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #245edb 0 42px, #d3e5fa 42px 48px, #ece9d8 48px);
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.25);
+}
+html[data-theme="xp"] .desk-menu,
+html[data-theme="xp"] .quick-panel,
+html[data-theme="xp"] .theme-popover {
+  background: #ece9d8;
+  border: 1px solid #888;
+  border-radius: 0;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.25);
+}
+html[data-theme="xp"] button {
+  border-radius: 3px;
+}
+html[data-theme="white"] .win-controls button:hover { background: rgba(27, 36, 55, 0.08); }
+html[data-theme="white"] .taskbar { border-top-color: rgba(27, 36, 55, 0.14); }
