@@ -2,21 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useOs } from '../../os/OsContext';
 import { desktopRect } from '../../os/bounds';
 import { motionReduced } from '../../os/settings';
-import {
-  ballAttachPoint,
-  beginWakeFromBall,
-  createRuntime,
-  forceMode,
-  groundY,
-  tickBehavior,
-} from './petBehavior';
+import { beginWakeFromBall, createRuntime, forceMode, groundY, tickBehavior } from './petBehavior';
 import { defaultPetPrefs, loadPetPrefs, savePetPrefs } from './petPersistence';
 import { PetContextMenu, type PetMenuAction } from './PetContextMenu';
 import { PetParticles, pruneParticles, spawnParticle } from './PetParticles';
 import { PetRenderer, petPixelSize } from './PetRenderer';
 import type { PetParticle, PetPrefs, PetRuntime, YarnBall } from './petTypes';
 import { playPetSound, unlockPetAudio } from './petAudio';
-import { createWoolBall, releaseWoolBall, tickWoolBall, WOOL_RADIUS } from './woolPhysics';
+import { createWoolBall, tickWoolBall, WOOL_RADIUS } from './woolPhysics';
 
 const PET_EVENT = 'aos-pet-prefs';
 const PURR_COOLDOWN_MS = 700;
@@ -32,10 +25,6 @@ function petTone(
 function toLocal(layer: HTMLElement, clientX: number, clientY: number) {
   const rect = layer.getBoundingClientRect();
   return { x: clientX - rect.left, y: clientY - rect.top };
-}
-
-function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
 }
 
 export function DesktopPet() {
@@ -58,7 +47,6 @@ export function DesktopPet() {
   const persistTimer = useRef(0);
   const purrAtRef = useRef(0);
   const wasFallingRef = useRef(false);
-  const catchFromRef = useRef<{ x: number; y: number } | null>(null);
   const reduced = motionReduced(settings);
 
   prefsRef.current = prefs;
@@ -159,7 +147,7 @@ export function DesktopPet() {
     }
     if (windows.length > lastWinCount.current) {
       const runtime = runtimeRef.current;
-      if (runtime && !runtime.held && runtime.mode !== 'sleep' && runtime.mode !== 'sleepBall') {
+      if (runtime && !runtime.held && runtime.mode !== 'sleep') {
         forceMode(runtime, 'surprised', 900);
       }
     }
@@ -210,51 +198,19 @@ export function DesktopPet() {
         setParticles((items) => spawnParticle(pruneParticles(items), 'foot', runtime.x + petW / 2, runtime.y + petW - 4, 420));
       }
 
-      if (result.startedCatch && yarnBall) {
-        catchFromRef.current = { x: yarnBall.x, y: yarnBall.y };
-        petTone(prefsRef.current.sound, 'yarn', settingsSoundRef.current);
-        setParticles((items) => {
-          let next = pruneParticles(items);
-          next = spawnParticle(next, 'heart', runtime.x + petW / 2, runtime.y + 8, 900);
-          next = spawnParticle(next, 'heart', runtime.x + petW / 2 + 10, runtime.y + 4, 1000);
-          return next;
-        });
-      }
-
-      if (result.attachBall && yarnBall && !yarnBall.dragging) {
-        const attach = ballAttachPoint(runtime, petW, petW);
-        let x = attach.x;
-        let y = attach.y;
-        // Smooth scoop into the paws during CatchingBall.
-        if (runtime.mode === 'catch' && catchFromRef.current) {
-          const t = Math.min(1, runtime.modeElapsed / Math.max(180, runtime.modeDuration * 0.85));
-          const eased = 1 - (1 - t) * (1 - t);
-          x = lerp(catchFromRef.current.x, attach.x, eased);
-          y = lerp(catchFromRef.current.y, attach.y, eased);
-        } else {
-          catchFromRef.current = null;
+      if (result.startedCatch || result.consumeBall) {
+        if (result.startedCatch) {
+          petTone(prefsRef.current.sound, 'yarn', settingsSoundRef.current);
+          setParticles((items) => {
+            let next = pruneParticles(items);
+            next = spawnParticle(next, 'heart', runtime.x + petW / 2, runtime.y + 8, 900);
+            next = spawnParticle(next, 'heart', runtime.x + petW / 2 + 10, runtime.y + 4, 1000);
+            return next;
+          });
         }
-        yarnBall = {
-          ...yarnBall,
-          x,
-          y,
-          vx: 0,
-          vy: 0,
-          held: true,
-          resting: false,
-          dragging: false,
-        };
-        yarnRef.current = yarnBall;
-      }
-
-      if (result.releaseBall && yarnBall) {
-        catchFromRef.current = null;
-        yarnBall = releaseWoolBall(yarnBall, runtime.facing * 0.12, -0.06);
-        yarnRef.current = yarnBall;
-      }
-
-      if (result.sleepPurr) {
-        petTone(prefsRef.current.sound, 'purr', settingsSoundRef.current);
+        yarnRef.current = null;
+        setYarn(null);
+        yarnBall = null;
       }
 
       if (wasFallingRef.current && runtime.mode !== 'fall') {
@@ -262,7 +218,7 @@ export function DesktopPet() {
       }
       wasFallingRef.current = runtime.mode === 'fall';
 
-      if (runtime.mode === 'sleep' || runtime.mode === 'sleepBall') {
+      if (runtime.mode === 'sleep') {
         zzzAcc += dt;
         if (zzzAcc > 900) {
           zzzAcc = 0;
@@ -270,16 +226,8 @@ export function DesktopPet() {
         }
       } else zzzAcc = 0;
 
-      // Free-roaming ball eventually despawns — never while hugged/held.
-      if (
-        yarnBall &&
-        !yarnBall.dragging &&
-        !yarnBall.held &&
-        !runtime.ballHeld &&
-        now - yarnBall.born > 42000 &&
-        runtime.mode !== 'chase' &&
-        runtime.mode !== 'catch'
-      ) {
+      // Free-roaming ball eventually despawns if ignored.
+      if (yarnBall && !yarnBall.dragging && now - yarnBall.born > 42000 && runtime.mode !== 'chase') {
         yarnRef.current = null;
         setYarn(null);
         yarnBall = null;
@@ -314,12 +262,7 @@ export function DesktopPet() {
     const now = performance.now();
     const canPurr = now - purrAtRef.current > PURR_COOLDOWN_MS;
 
-    if (
-      runtime.mode === 'sleepBall' ||
-      runtime.mode === 'sleepy' ||
-      runtime.mode === 'sleep' ||
-      (runtime.ballHeld && (runtime.mode === 'hold' || runtime.mode === 'play' || runtime.mode === 'catch'))
-    ) {
+    if (runtime.mode === 'sleep') {
       beginWakeFromBall(runtime);
       petTone(true, 'wake', true);
       return;
@@ -352,10 +295,7 @@ export function DesktopPet() {
       }
       const bounds = desktopRect();
       const runtime = runtimeRef.current;
-      if (runtime?.ballHeld) {
-        runtime.ballHeld = false;
-        catchFromRef.current = null;
-      }
+      if (runtime) runtime.ballHeld = false;
       const petW = petPixelSize(prefsRef.current.size);
       const dropX =
         spawnMode === 'drop'
@@ -391,12 +331,9 @@ export function DesktopPet() {
       if (action === 'pet') pet();
       if (action === 'play') spawnPlayBall('drop');
       if (action === 'yarn') spawnPlayBall('throw');
-      if (action === 'sleep') {
-        if (runtime.ballHeld) forceMode(runtime, 'sleepBall', 14000);
-        else forceMode(runtime, 'sleep', 12000);
-      }
+      if (action === 'sleep') forceMode(runtime, 'sleep', 12000);
       if (action === 'wake') {
-        beginWakeFromBall(runtime);
+        forceMode(runtime, 'stretch', 1600);
         petTone(prefsRef.current.sound, 'wake', settingsSoundRef.current);
       }
       if (action === 'rename') {
@@ -420,7 +357,7 @@ export function DesktopPet() {
     event.currentTarget.setPointerCapture(event.pointerId);
     const local = toLocal(layer, event.clientX, event.clientY);
     dragRef.current = { ox: local.x - runtime.x, oy: local.y - runtime.y, moved: false };
-    if (runtime.mode !== 'sleepBall' && runtime.mode !== 'sleepy' && runtime.mode !== 'sleep') {
+    if (runtime.mode !== 'sleep') {
       forceMode(runtime, 'surprised', 500);
     }
   };
@@ -464,20 +401,14 @@ export function DesktopPet() {
         forceMode(runtime, 'fall', 999999);
       } else {
         runtime.y = floor;
-        if (runtime.ballHeld) forceMode(runtime, 'hold', 1200);
-        else forceMode(runtime, 'sit', 1800);
+        forceMode(runtime, 'sit', 1800);
         schedulePersistPos();
       }
       return;
     }
     if (!drag?.moved) {
-      if (
-        runtime.mode === 'sleep' ||
-        runtime.mode === 'sleepBall' ||
-        runtime.mode === 'sleepy' ||
-        (runtime.ballHeld && runtime.mode !== 'wake' && runtime.mode !== 'release')
-      ) {
-        beginWakeFromBall(runtime);
+      if (runtime.mode === 'sleep') {
+        forceMode(runtime, 'stretch', 1600);
         petTone(prefsRef.current.sound, 'wake', settingsSoundRef.current);
       } else pet();
     }
@@ -491,14 +422,7 @@ export function DesktopPet() {
     const runtime = runtimeRef.current;
     if (!layer || !ball) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    // Grabbing the ball away from a hug releases attachment cleanly.
-    if (ball.held || runtime?.ballHeld) {
-      if (runtime) {
-        runtime.ballHeld = false;
-        forceMode(runtime, 'surprised', 800);
-      }
-      catchFromRef.current = null;
-    }
+    if (runtime) runtime.ballHeld = false;
     const local = toLocal(layer, event.clientX, event.clientY);
     woolDragRef.current = { ox: local.x - ball.x, oy: local.y - ball.y, lx: local.x, ly: local.y, t: performance.now() };
     const next = { ...ball, dragging: true, held: false, resting: false, vx: 0, vy: 0 };
@@ -540,7 +464,7 @@ export function DesktopPet() {
     yarnRef.current = next;
     setYarn(next);
     const runtime = runtimeRef.current;
-    if (runtime && runtime.mode !== 'sleep' && runtime.mode !== 'sleepBall' && runtime.mode !== 'wake') {
+    if (runtime && runtime.mode !== 'sleep') {
       runtime.ballHeld = false;
       forceMode(runtime, 'chase', 12000);
     }
@@ -576,32 +500,15 @@ export function DesktopPet() {
   if (!prefs.enabled) return null;
 
   const sizePx = petPixelSize(prefs.size);
-  const hugging = view.anim === 'sleep' && !!yarn?.held;
-  const yarnClass = [
-    'pet-yarn',
-    yarn?.dragging ? 'is-dragging' : '',
-    yarn?.held ? 'is-held' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const yarnClass = ['pet-yarn', yarn?.dragging ? 'is-dragging' : ''].filter(Boolean).join(' ');
 
   return (
     <div ref={layerRef} className={prefs.aboveWindows ? 'pet-layer is-above' : 'pet-layer'} data-pet="yuki">
       <PetParticles items={particles} />
       <button
         type="button"
-        className={['pet-hit', hugging ? 'is-hug-sleep' : '', yarn?.held ? 'is-holding-yarn' : '']
-          .filter(Boolean)
-          .join(' ')}
-        style={
-          {
-            width: sizePx,
-            height: sizePx,
-            ['--pet-x' as string]: `${view.x}px`,
-            ['--pet-y' as string]: `${view.y}px`,
-            transform: `translate(${view.x}px, ${view.y}px)`,
-          } as React.CSSProperties
-        }
+        className="pet-hit"
+        style={{ width: sizePx, height: sizePx, transform: `translate(${view.x}px, ${view.y}px)` }}
         aria-label={`${prefs.name}, desktop companion. Press Enter to pet. Use Play with Yuki in the taskbar, or right-click for more actions.`}
         title={prefs.name}
         onPointerDown={onPointerDown}

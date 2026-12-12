@@ -15,9 +15,11 @@ export type BehaviorInput = {
 
 export type BehaviorTickResult = {
   footstep: boolean;
-  /** Just entered the catch state this frame. */
+  /** Just caught the ball this frame. */
   startedCatch: boolean;
-  /** Ball should snap/follow the paw attach point. */
+  /** Remove the wool ball from the desktop. */
+  consumeBall: boolean;
+  /** Legacy attach flag (unused in catch-despawn flow). */
   attachBall: boolean;
   /** Release held ball physics exactly once. */
   releaseBall: boolean;
@@ -30,15 +32,12 @@ const FALL_AIR = 0.9985;
 
 /** Modes where chase must never interrupt. */
 const BALL_LOCK_MODES: ReadonlySet<PetBehaviorMode> = new Set([
-  'catch',
-  'hold',
-  'play',
-  'sleepy',
-  'sleepBall',
-  'wake',
-  'release',
   'carried',
   'fall',
+  'sleep',
+  'stretch',
+  'happy',
+  'surprised',
 ]);
 
 function rand(min: number, max: number) {
@@ -293,18 +292,20 @@ export function beginReleaseBall(runtime: PetRuntime) {
 }
 
 function enterCatch(runtime: PetRuntime): void {
-  // Root in place the instant she catches — no slide, step, or chase coasting.
+  // Catch = stop, celebrate, then return to idle. Ball is despawned by the view layer.
   runtime.vx = 0;
   runtime.vy = 0;
   runtime.targetX = null;
-  runtime.ballHeld = true;
-  setMode(runtime, 'catch', rand(900, 1300));
+  runtime.ballHeld = false;
+  runtime.catchCooldownUntil = performance.now() + 1000;
+  setMode(runtime, 'happy', 1400);
 }
 
 export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): BehaviorTickResult {
   const result: BehaviorTickResult = {
     footstep: false,
     startedCatch: false,
+    consumeBall: false,
     attachBall: false,
     releaseBall: false,
     sleepPurr: false,
@@ -336,8 +337,7 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): Behavio
       runtime.y = floor;
       runtime.vy = 0;
       runtime.vx *= 0.25;
-      if (runtime.ballHeld) setMode(runtime, 'hold', 1200);
-      else setMode(runtime, 'sit', 1600);
+      setMode(runtime, 'sit', 1600);
     } else {
       runtime.anim = 'surprised';
       advanceFrame(runtime, input.dt);
@@ -382,7 +382,7 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): Behavio
     if (softCatch || inZone) {
       enterCatch(runtime);
       result.startedCatch = true;
-      result.attachBall = true;
+      result.consumeBall = true;
     } else {
       const pawX = runtime.x + input.petW * 0.5;
       const dx = yarn.x - pawX;
@@ -392,84 +392,10 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): Behavio
     }
   }
 
-  // Held-ball lifecycle — rooted in place; never chase or slide while attached.
-  if (runtime.ballHeld || BALL_LOCK_MODES.has(runtime.mode)) {
-    if (
-      runtime.mode === 'catch' ||
-      runtime.mode === 'hold' ||
-      runtime.mode === 'play' ||
-      runtime.mode === 'sleepy' ||
-      runtime.mode === 'sleepBall' ||
-      runtime.mode === 'wake' ||
-      runtime.mode === 'release'
-    ) {
-      if (runtime.mode !== 'release') {
-        result.attachBall = true;
-        runtime.ballHeld = true;
-      }
-      runtime.vx = 0;
-      runtime.vy = 0;
-      runtime.targetX = null;
-      // Stay planted on the catch spot — do not walk, face-flip chase, or coast.
-      runtime.y = floor;
-    }
-
-    if (runtime.mode === 'sleepBall') {
-      // Occasional soft purr cue for the audio layer.
-      if (Math.floor(runtime.modeElapsed / 4200) !== Math.floor((runtime.modeElapsed - input.dt) / 4200)) {
-        result.sleepPurr = true;
-      }
-    }
-
-    if (runtime.modeElapsed >= runtime.modeDuration) {
-      switch (runtime.mode) {
-        case 'catch':
-          setMode(runtime, 'hold', rand(900, 1400));
-          break;
-        case 'hold':
-          setMode(runtime, 'play', rand(2800, 4200));
-          break;
-        case 'play':
-          setMode(runtime, 'sleepy', rand(1400, 2200));
-          break;
-        case 'sleepy':
-          setMode(runtime, 'sleepBall', rand(10000, 16000));
-          break;
-        case 'sleepBall':
-          setMode(runtime, 'wake', 1700);
-          break;
-        case 'wake':
-          setMode(runtime, 'release', 420);
-          break;
-        case 'release':
-          runtime.ballHeld = false;
-          runtime.catchCooldownUntil = performance.now() + 2800;
-          result.releaseBall = true;
-          result.attachBall = false;
-          setMode(runtime, 'happy', 1100);
-          break;
-        default:
-          break;
-      }
-    }
-
-    // Keep attach flag through transitions that still hold the ball.
-    if (runtime.ballHeld && runtime.mode !== 'release') result.attachBall = true;
-
-    const desired = animForMode(runtime.mode);
-    if (runtime.anim !== desired) {
-      runtime.anim = desired;
-      runtime.frame = 0;
-      runtime.frameElapsed = 0;
-    }
-    advanceFrame(runtime, input.dt);
-    // Never apply locomotion while hugging the ball.
-    runtime.vx = 0;
-    runtime.vy = 0;
-    runtime.targetX = null;
-    clampX(runtime, input.bounds, input.petW);
-    if (runtime.mode !== 'fall' && runtime.mode !== 'carried') runtime.y = floor;
-    return result;
+  // Clear any leftover held-ball flags from older sessions.
+  if (runtime.ballHeld) {
+    runtime.ballHeld = false;
+    result.consumeBall = true;
   }
 
   if (runtime.mode === 'wander' || runtime.mode === 'chase') {
@@ -489,10 +415,16 @@ export function tickBehavior(runtime: PetRuntime, input: BehaviorInput): Behavio
       runtime.vx *= 0.35;
       if (runtime.mode === 'wander') setMode(runtime, 'idle', rand(1600, 3600));
       // If chase arrived at X and ball is still nearby, catch immediately.
-      if (runtime.mode === 'chase' && yarn && !yarn.dragging && inCatchZone(runtime, input.petW, input.petH, yarn)) {
+      if (
+        runtime.mode === 'chase' &&
+        yarn &&
+        !yarn.dragging &&
+        !catchCooling &&
+        inCatchZone(runtime, input.petW, input.petH, yarn)
+      ) {
         enterCatch(runtime);
         result.startedCatch = true;
-        result.attachBall = true;
+        result.consumeBall = true;
       }
     } else {
       runtime.x += step;
