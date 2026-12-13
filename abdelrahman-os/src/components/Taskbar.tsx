@@ -77,7 +77,7 @@ export function Taskbar() {
           onClick={() => {
             play('click');
             window.dispatchEvent(new Event('aos-pet-show'));
-            window.dispatchEvent(new Event('aos-yuki-assistant'));
+            openApp('yuki');
           }}
         >
           <i className="task-wool" aria-hidden />
