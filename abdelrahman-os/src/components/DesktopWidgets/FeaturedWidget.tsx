@@ -1,0 +1,22 @@
+import { projects } from '../../content/catalog';
+import type { AppId } from '../../data/types';
+
+type Props = {
+  openApp: (appId: AppId, projectId?: string) => void;
+};
+
+export function FeaturedWidget({ openApp }: Props) {
+  const featured = projects.find((project) => project.featured) ?? projects[0];
+  if (!featured) return <p className="muted">No featured project yet.</p>;
+
+  return (
+    <div className="widget-featured">
+      {featured.thumbnail && <img src={featured.thumbnail} alt="" />}
+      <strong>{featured.name}</strong>
+      <p>{featured.summary}</p>
+      <button type="button" className="text-btn" data-widget-action onClick={() => openApp('project', featured.id)}>
+        Open project
+      </button>
+    </div>
+  );
+}

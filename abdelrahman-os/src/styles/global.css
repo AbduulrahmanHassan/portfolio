@@ -113,6 +113,12 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   overflow: visible;
 }
 .pet-layer.is-above { z-index: 12; }
+/* Raise the live Yuki instance above the screensaver without remounting her. */
+html[data-screensaver-yuki="on"] .pet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 76;
+}
 .pet-hit {
   position: absolute;
   left: 0;
@@ -1043,10 +1049,15 @@ html[data-theme="white"] .taskbar { border-top-color: rgba(27, 36, 55, 0.14); }
 .widget-launch { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
 .widget-list { list-style: none; margin: 0; padding: 8px 10px; }
 .widget-list button { width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); padding: 6px 0; border-bottom: 1px solid var(--line); }
-.widget-dock { position: absolute; right: 16px; bottom: 16px; }
+.widget-dock {
+  position: absolute;
+  left: 132px;
+  bottom: 16px;
+  z-index: 4;
+}
 .widget-picker {
   position: absolute;
-  right: 16px;
+  left: 132px;
   bottom: 56px;
   width: min(340px, calc(100% - 32px));
   background: var(--surface);
@@ -1061,16 +1072,17 @@ html[data-theme="white"] .taskbar { border-top-color: rgba(27, 36, 55, 0.14); }
 .widget-picker li { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
 .widget-mobile-stack { display: grid; gap: 10px; padding: 12px; max-height: 42%; overflow: auto; }
 
-/* Screensaver */
+/* Screensaver — below boot (80), above taskbar/windows; live Yuki uses z 76 when shown */
 .screensaver {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 75;
   background: radial-gradient(circle at 30% 20%, #1a2744, #070b16 55%, #04060d);
   color: #f4f7ff;
   display: grid;
   place-items: center;
   cursor: none;
+  pointer-events: none;
 }
 .screensaver-glow {
   position: absolute;
@@ -1094,16 +1106,15 @@ html[data-theme="white"] .taskbar { border-top-color: rgba(27, 36, 55, 0.14); }
 .screensaver-clock { text-align: center; z-index: 1; }
 .screensaver-clock p { margin: 0; font-size: clamp(48px, 10vw, 96px); font-family: var(--mono); letter-spacing: 0.06em; }
 .screensaver-clock small { color: rgba(255,255,255,0.72); font-size: 16px; }
-.screensaver-yuki {
+.screensaver-yuki-caption {
   position: absolute;
-  left: 8%;
-  bottom: 12%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  color: rgba(255,255,255,0.8);
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  margin: 0;
+  color: rgba(255,255,255,0.72);
   font-size: 13px;
+  z-index: 1;
 }
 .screensaver-hint { position: absolute; bottom: 24px; color: rgba(255,255,255,0.45); font-size: 12px; }
 .force-reduce .screensaver-stars { display: none; }
@@ -1160,13 +1171,11 @@ html[data-theme="white"] .taskbar { border-top-color: rgba(27, 36, 55, 0.14); }
 .notice-center-item p { margin: 4px 0; font-size: 13px; }
 .notice-center-list > li > button:last-child { border: 0; background: transparent; color: var(--muted); width: 28px; }
 
-/* Yuki assistant */
-.yuki-bubble, .yuki-assistant, .yuki-assistant-pill {
+/* Yuki assistant — greeting bubble + in-window chat app */
+.yuki-bubble {
   position: fixed;
   z-index: 46;
   pointer-events: auto;
-}
-.yuki-bubble {
   width: min(320px, calc(100vw - 24px));
   background: var(--surface);
   border: 1px solid var(--line-strong);
@@ -1177,39 +1186,32 @@ html[data-theme="white"] .taskbar { border-top-color: rgba(27, 36, 55, 0.14); }
   white-space: pre-wrap;
 }
 .yuki-bubble-actions { display: flex; gap: 8px; margin-top: 10px; }
-.yuki-assistant-pill {
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--text);
-  border-radius: 999px;
-  padding: 8px 14px;
-  box-shadow: var(--shadow);
-}
-.yuki-assistant {
-  width: min(360px, calc(100vw - 24px));
-  max-height: min(520px, calc(100vh - 90px));
+.yuki-app {
+  height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
+  min-height: 0;
   color: var(--text);
-  overflow: hidden;
 }
-.yuki-assistant-head {
+.yuki-app-head {
   display: flex;
   justify-content: space-between;
   gap: 8px;
+  align-items: center;
   padding: 10px 12px;
   border-bottom: 1px solid var(--line);
   background: var(--surface-2);
 }
 .yuki-assistant-identity { display: flex; gap: 8px; align-items: center; }
-.yuki-assistant-identity p { margin: 0; font-size: 12px; }
-.yuki-assistant-controls { display: flex; gap: 4px; }
-.yuki-assistant-controls button { border: 0; background: transparent; color: var(--muted); width: 28px; height: 28px; }
-.yuki-assistant-thread { flex: 1; overflow: auto; padding: 12px; display: grid; gap: 8px; align-content: start; }
+.yuki-assistant-identity p { margin: 0; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.yuki-online {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3ecf8e;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #3ecf8e 25%, transparent);
+}
+.yuki-assistant-thread { flex: 1; overflow: auto; padding: 12px; display: grid; gap: 8px; align-content: start; min-height: 160px; }
 .yuki-msg {
   max-width: 90%;
   padding: 8px 10px;
@@ -1219,6 +1221,7 @@ html[data-theme="white"] .taskbar { border-top-color: rgba(27, 36, 55, 0.14); }
   white-space: pre-wrap;
 }
 .yuki-msg.is-user { justify-self: end; background: color-mix(in srgb, var(--accent) 28%, var(--surface)); }
+.yuki-typing { opacity: 0.72; font-style: italic; }
 .yuki-suggestions {
   display: flex;
   flex-wrap: wrap;
@@ -1248,5 +1251,6 @@ html[data-theme="white"] .taskbar { border-top-color: rgba(27, 36, 55, 0.14); }
   padding: 8px 10px;
 }
 
-.os-shell[data-mode="mobile"] .widget-dock { right: 8px; bottom: 8px; }
-.os-shell[data-mode="mobile"] .yuki-assistant { left: 12px !important; right: 12px; width: auto; bottom: calc(var(--taskbar) + 12px) !important; }
+.os-shell[data-mode="mobile"] .widget-dock { left: 8px; right: auto; bottom: 8px; }
+.os-shell[data-mode="mobile"] .widget-picker { left: 8px; right: 8px; width: auto; }
+.os-shell[data-mode="mobile"] .yuki-bubble { left: 12px !important; right: 12px; width: auto; }

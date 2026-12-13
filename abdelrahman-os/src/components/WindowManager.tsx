@@ -20,6 +20,7 @@ const views: Record<AppId, LazyExoticComponent<ComponentType>> = {
   terminal: lazy(() => import('../applications/Terminal')),
   settings: lazy(() => import('../applications/Settings')),
   recycle: lazy(() => import('../applications/Recycle')),
+  yuki: lazy(() => import('../applications/YukiAssistant/YukiAssistant')),
   project: lazy(() => import('../applications/ProjectDetail')),
 };
 

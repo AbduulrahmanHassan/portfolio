@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Boot } from './components/Boot';
 import { Desktop } from './components/Desktop';
 import { DesktopPet } from './components/DesktopPet';
-import { DesktopWidgets } from './components/DesktopWidgets';
+import { DesktopWidgets } from './components/DesktopWidgets/DesktopWidgets';
 import { Notifications } from './components/Notifications';
 import { Screensaver } from './components/Screensaver';
 import { StartMenu } from './components/StartMenu';

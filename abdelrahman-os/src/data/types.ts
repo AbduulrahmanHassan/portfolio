@@ -44,7 +44,8 @@ export type AppId =
   | 'terminal'
   | 'settings'
   | 'recycle'
-  | 'project';
+  | 'project'
+  | 'yuki';
 
 export type AccentId = 'blue' | 'purple' | 'ice';
 export type ThemeId = 'blue' | 'dark' | 'white' | 'red' | 'black' | 'xp';

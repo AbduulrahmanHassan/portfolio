@@ -10,7 +10,8 @@ import { PetRenderer, petPixelSize } from './PetRenderer';
 import type { PetParticle, PetPrefs, PetRuntime, YarnBall } from './petTypes';
 import { playPetSound, unlockPetAudio } from './petAudio';
 import { createWoolBall, tickWoolBall, WOOL_RADIUS } from './woolPhysics';
-import { emitYukiEventNotice, YukiAssistant } from './YukiAssistant';
+import { YukiGreeting } from '../../applications/YukiAssistant';
+import { emitYukiEventNotice } from './yukiNotices';
 
 const PET_EVENT = 'aos-pet-prefs';
 const PURR_COOLDOWN_MS = 700;
@@ -35,8 +36,6 @@ export function DesktopPet() {
   const [yarn, setYarn] = useState<YarnBall | null>(null);
   const [menu, setPetMenu] = useState<{ x: number; y: number } | null>(null);
   const [hover, setHover] = useState(false);
-  const [assistantOpen, setAssistantOpen] = useState(false);
-  const [assistantMin, setAssistantMin] = useState(false);
   const [view, setView] = useState({ anim: 'idle' as PetRuntime['anim'], frame: 0, facing: 1 as 1 | -1, x: 72, y: 120 });
 
   const runtimeRef = useRef<PetRuntime | null>(null);
@@ -343,9 +342,8 @@ export function DesktopPet() {
       emitYukiEventNotice('play');
     };
     const openAssistant = () => {
-      setAssistantMin(false);
-      setAssistantOpen(true);
       if (!prefsRef.current.enabled) patchPrefs({ enabled: true });
+      openApp('yuki');
     };
     window.addEventListener('aos-pet-play', play);
     window.addEventListener('aos-yuki-assistant', openAssistant);
@@ -353,17 +351,14 @@ export function DesktopPet() {
       window.removeEventListener('aos-pet-play', play);
       window.removeEventListener('aos-yuki-assistant', openAssistant);
     };
-  }, [patchPrefs, spawnPlayBall]);
+  }, [openApp, patchPrefs, spawnPlayBall]);
 
   const onMenuAction = useCallback(
     (action: PetMenuAction) => {
       const runtime = runtimeRef.current;
       const layer = layerRef.current;
       if (!runtime || !layer) return;
-      if (action === 'ask') {
-        setAssistantMin(false);
-        setAssistantOpen(true);
-      }
+      if (action === 'ask') openApp('yuki');
       if (action === 'pet') pet();
       if (action === 'play') spawnPlayBall('drop');
       if (action === 'yarn') spawnPlayBall('throw');
@@ -446,9 +441,10 @@ export function DesktopPet() {
       if (runtime.mode === 'sleep') {
         forceMode(runtime, 'stretch', 1600);
         petTone(prefsRef.current.sound, 'wake', settingsSoundRef.current);
+      } else {
+        pet();
       }
-      setAssistantMin(false);
-      setAssistantOpen(true);
+      openApp('yuki');
     }
   };
 
@@ -526,8 +522,8 @@ export function DesktopPet() {
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      setAssistantMin(false);
-      setAssistantOpen(true);
+      pet();
+      openApp('yuki');
     }
     if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
       event.preventDefault();
@@ -543,7 +539,11 @@ export function DesktopPet() {
     : { x: 24, y: typeof window !== 'undefined' ? window.innerHeight - 120 : 400 };
 
   return (
-    <div ref={layerRef} className={prefs.aboveWindows ? 'pet-layer is-above' : 'pet-layer'} data-pet="yuki">
+    <div
+      ref={layerRef}
+      className={prefs.aboveWindows ? 'pet-layer is-above' : 'pet-layer'}
+      data-pet="yuki"
+    >
       {prefs.enabled && (
         <>
           <PetParticles items={particles} />
@@ -580,20 +580,7 @@ export function DesktopPet() {
           {menu && <PetContextMenu x={menu.x} y={menu.y} onClose={() => setPetMenu(null)} onAction={onMenuAction} />}
         </>
       )}
-      <YukiAssistant
-        open={assistantOpen}
-        minimized={assistantMin}
-        anchor={assistantAnchor}
-        onOpen={() => {
-          setAssistantMin(false);
-          setAssistantOpen(true);
-        }}
-        onClose={() => setAssistantOpen(false)}
-        onMinimize={() => {
-          setAssistantOpen(false);
-          setAssistantMin(true);
-        }}
-      />
+      <YukiGreeting anchor={assistantAnchor} />
     </div>
   );
 }

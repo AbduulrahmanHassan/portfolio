@@ -116,6 +116,16 @@ function mark(id: string) {
           <path d="M8 11h16M13 11V8h6v3" />
         </g>
       );
+    case 'yuki':
+      return (
+        <g {...stroke}>
+          <path d="M10 14c0-4 2.4-7 6-7s6 3 6 7c0 4.5-2.2 8-6 8s-6-3.5-6-8z" />
+          <path d="M12 9.5 10 6.5M20 9.5l2-3" />
+          <circle cx="14" cy="13.5" r="1" fill="currentColor" stroke="none" />
+          <circle cx="18" cy="13.5" r="1" fill="currentColor" stroke="none" />
+          <path d="M15.2 17.2c.5.5 1.1.5 1.6 0" />
+        </g>
+      );
     default:
       return <rect x="7" y="7" width="18" height="18" rx="3" {...stroke} />;
   }
