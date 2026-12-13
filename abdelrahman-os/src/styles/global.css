@@ -1049,10 +1049,15 @@ html[data-theme="white"] .taskbar { border-top-color: rgba(27, 36, 55, 0.14); }
 .widget-launch { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
 .widget-list { list-style: none; margin: 0; padding: 8px 10px; }
 .widget-list button { width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); padding: 6px 0; border-bottom: 1px solid var(--line); }
-.widget-dock { position: absolute; right: 16px; bottom: 16px; }
+.widget-dock {
+  position: absolute;
+  left: 132px;
+  bottom: 16px;
+  z-index: 4;
+}
 .widget-picker {
   position: absolute;
-  right: 16px;
+  left: 132px;
   bottom: 56px;
   width: min(340px, calc(100% - 32px));
   background: var(--surface);
@@ -1246,5 +1251,6 @@ html[data-theme="white"] .taskbar { border-top-color: rgba(27, 36, 55, 0.14); }
   padding: 8px 10px;
 }
 
-.os-shell[data-mode="mobile"] .widget-dock { right: 8px; bottom: 8px; }
+.os-shell[data-mode="mobile"] .widget-dock { left: 8px; right: auto; bottom: 8px; }
+.os-shell[data-mode="mobile"] .widget-picker { left: 8px; right: 8px; width: auto; }
 .os-shell[data-mode="mobile"] .yuki-bubble { left: 12px !important; right: 12px; width: auto; }

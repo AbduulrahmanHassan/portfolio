@@ -27,6 +27,26 @@ export function WidgetManager() {
     };
   }, []);
 
+  useEffect(() => {
+    const clampToViewport = () => {
+      const maxX = Math.max(24, window.innerWidth - 24);
+      const maxY = Math.max(24, window.innerHeight - 90);
+      setWidgets((items) => {
+        const next = items.map((item) => ({
+          ...item,
+          x: Math.min(item.x, Math.max(8, maxX - item.w)),
+          y: Math.min(item.y, Math.max(8, maxY - Math.min(item.h, 120))),
+        }));
+        const changed = next.some((item, index) => item.x !== items[index].x || item.y !== items[index].y);
+        if (changed) saveWidgets(next);
+        return changed ? next : items;
+      });
+    };
+    clampToViewport();
+    window.addEventListener('resize', clampToViewport);
+    return () => window.removeEventListener('resize', clampToViewport);
+  }, []);
+
   const commit = useCallback((next: WidgetInstance[]) => {
     setWidgets(next);
     saveWidgets(next);

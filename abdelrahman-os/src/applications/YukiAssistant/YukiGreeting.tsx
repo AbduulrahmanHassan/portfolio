@@ -7,9 +7,10 @@ type Props = {
 };
 
 export function YukiGreeting({ anchor }: Props) {
-  const { openApp } = useOs();
+  const { openApp, windows } = useOs();
   const [visible, setVisible] = useState(false);
   const [typed, setTyped] = useState('');
+  const yukiOpen = windows.some((win) => win.appId === 'yuki' && !win.minimized);
 
   useEffect(() => {
     if (sessionStorage.getItem(SESSION_GREETING_KEY) === '1') return;
@@ -19,6 +20,10 @@ export function YukiGreeting({ anchor }: Props) {
     }, 900);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (yukiOpen) setVisible(false);
+  }, [yukiOpen]);
 
   useEffect(() => {
     if (!visible) return;

@@ -2,6 +2,9 @@ import { defaultWidgets, widgetMeta, WIDGET_IDS } from './WidgetRegistry';
 import type { WidgetId, WidgetInstance } from './widgetTypes';
 
 const KEY = 'aos-widgets-v1';
+/** Bumped when default docking changes so stale left-column layouts refresh once. */
+const LAYOUT_REVISION = 2;
+const REVISION_KEY = 'aos-widgets-rev';
 
 function sanitize(items: WidgetInstance[]): WidgetInstance[] {
   const seen = new Set<WidgetId>();
@@ -30,6 +33,13 @@ function sanitize(items: WidgetInstance[]): WidgetInstance[] {
 
 export function loadWidgets(): WidgetInstance[] {
   try {
+    const rev = Number(localStorage.getItem(REVISION_KEY) || '0');
+    if (rev < LAYOUT_REVISION) {
+      localStorage.setItem(REVISION_KEY, String(LAYOUT_REVISION));
+      const next = defaultWidgets();
+      localStorage.setItem(KEY, JSON.stringify(next));
+      return next;
+    }
     const raw = localStorage.getItem(KEY);
     if (!raw) return defaultWidgets();
     return sanitize(JSON.parse(raw) as WidgetInstance[]);

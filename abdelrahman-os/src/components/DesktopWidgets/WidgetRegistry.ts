@@ -46,11 +46,12 @@ export const widgetMeta: Record<WidgetId, WidgetMeta> = {
 export const WIDGET_IDS = Object.keys(widgetMeta) as WidgetId[];
 
 export function defaultWidgets(): WidgetInstance[] {
+  // Keep the left icon column clear; park defaults on the right under the brand.
   return [
-    { id: 'clock', x: 24, y: 24, w: 240, h: 148, visible: true },
-    { id: 'featured', x: 280, y: 24, w: 280, h: 260, visible: true },
-    { id: 'launch', x: 24, y: 196, w: 240, h: 220, visible: true },
-    { id: 'recent', x: 580, y: 24, w: 260, h: 220, visible: false },
-    { id: 'activity', x: 280, y: 304, w: 240, h: 180, visible: false },
+    { id: 'clock', x: 980, y: 88, w: 240, h: 148, visible: true },
+    { id: 'featured', x: 980, y: 252, w: 280, h: 260, visible: true },
+    { id: 'launch', x: 700, y: 88, w: 240, h: 220, visible: false },
+    { id: 'recent', x: 700, y: 328, w: 260, h: 220, visible: false },
+    { id: 'activity', x: 700, y: 568, w: 240, h: 180, visible: false },
   ];
 }
