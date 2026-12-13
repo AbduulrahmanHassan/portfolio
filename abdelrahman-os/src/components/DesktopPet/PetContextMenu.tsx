@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 export type PetMenuAction =
+  | 'ask'
   | 'pet'
   | 'play'
   | 'yarn'
@@ -11,6 +12,7 @@ export type PetMenuAction =
   | 'settings';
 
 const ACTIONS: { id: PetMenuAction; label: string }[] = [
+  { id: 'ask', label: 'Ask Yuki' },
   { id: 'pet', label: 'Pet' },
   { id: 'play', label: 'Play with Yuki' },
   { id: 'yarn', label: 'Throw Yarn' },

@@ -114,6 +114,55 @@ export default function Settings() {
         </button>
       </section>
       <section>
+        <h3>Screensaver</h3>
+        <p className="muted">Idle desktop atmosphere. Interaction returns you exactly where you left off.</p>
+        <div className="set-row" style={{ marginTop: 8 }}>
+          <div>
+            <strong>Enable screensaver</strong>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.screensaverEnabled}
+            className={cx('switch', settings.screensaverEnabled && 'is-on')}
+            onClick={() =>
+              patchSettings(
+                { screensaverEnabled: !settings.screensaverEnabled },
+                settings.screensaverEnabled ? 'Screensaver disabled.' : 'Screensaver enabled.',
+              )
+            }
+          >
+            <i />
+          </button>
+        </div>
+        <label className="wallpaper-slider">
+          <span>Idle seconds</span>
+          <input
+            type="range"
+            min={15}
+            max={300}
+            step={15}
+            value={settings.screensaverSeconds || 60}
+            disabled={!settings.screensaverEnabled}
+            onChange={(event) => patchSettings({ screensaverSeconds: Number(event.target.value) })}
+          />
+        </label>
+        <div className="set-row">
+          <div>
+            <strong>Show Yuki sleeping</strong>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.screensaverShowYuki}
+            className={cx('switch', settings.screensaverShowYuki && 'is-on')}
+            onClick={() => patchSettings({ screensaverShowYuki: !settings.screensaverShowYuki })}
+          >
+            <i />
+          </button>
+        </div>
+      </section>
+      <section>
         <h3>Motion</h3>
         <div className="set-choice">
           {motions.map((motion) => (

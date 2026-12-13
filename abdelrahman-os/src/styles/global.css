@@ -999,3 +999,254 @@ html[data-theme="xp"] button {
 }
 html[data-theme="white"] .win-controls button:hover { background: rgba(27, 36, 55, 0.08); }
 html[data-theme="white"] .taskbar { border-top-color: rgba(27, 36, 55, 0.14); }
+
+/* Desktop widgets */
+.widget-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.widget-layer > * { pointer-events: auto; }
+.os-widget {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+.os-widget.is-desktop { position: absolute; touch-action: none; }
+.os-widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  cursor: grab;
+  font-size: 12px;
+}
+.os-widget-head button { border: 0; background: transparent; color: var(--muted); width: 24px; height: 24px; }
+.os-widget-resize {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, var(--accent) 50%);
+  opacity: 0.55;
+}
+.widget-clock, .widget-featured, .widget-activity, .widget-launch, .widget-list { padding: 10px; flex: 1; overflow: auto; }
+.widget-clock-time { margin: 0; font-size: 28px; font-family: var(--mono); letter-spacing: 0.04em; }
+.widget-featured img { width: 100%; height: 96px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+.widget-featured p, .widget-activity p { margin: 0 0 8px; font-size: 13px; }
+.widget-launch { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+.widget-list { list-style: none; margin: 0; padding: 8px 10px; }
+.widget-list button { width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); padding: 6px 0; border-bottom: 1px solid var(--line); }
+.widget-dock { position: absolute; right: 16px; bottom: 16px; }
+.widget-picker {
+  position: absolute;
+  right: 16px;
+  bottom: 56px;
+  width: min(340px, calc(100% - 32px));
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px;
+  z-index: 6;
+}
+.widget-picker header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.widget-picker ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.widget-picker li { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.widget-mobile-stack { display: grid; gap: 10px; padding: 12px; max-height: 42%; overflow: auto; }
+
+/* Screensaver */
+.screensaver {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: radial-gradient(circle at 30% 20%, #1a2744, #070b16 55%, #04060d);
+  color: #f4f7ff;
+  display: grid;
+  place-items: center;
+  cursor: none;
+}
+.screensaver-glow {
+  position: absolute;
+  inset: 18% 22%;
+  background: radial-gradient(circle, rgba(84,140,255,0.18), transparent 70%);
+  filter: blur(20px);
+}
+.screensaver-stars i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.35;
+  animation: mote-twinkle 3.6s ease-in-out infinite;
+}
+@keyframes mote-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.6); }
+}
+.screensaver-clock { text-align: center; z-index: 1; }
+.screensaver-clock p { margin: 0; font-size: clamp(48px, 10vw, 96px); font-family: var(--mono); letter-spacing: 0.06em; }
+.screensaver-clock small { color: rgba(255,255,255,0.72); font-size: 16px; }
+.screensaver-yuki {
+  position: absolute;
+  left: 8%;
+  bottom: 12%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255,255,255,0.8);
+  font-size: 13px;
+}
+.screensaver-hint { position: absolute; bottom: 24px; color: rgba(255,255,255,0.45); font-size: 12px; }
+.force-reduce .screensaver-stars { display: none; }
+
+/* Notification center */
+.task-bell { position: relative; }
+.task-bell-count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9px;
+  display: grid;
+  place-items: center;
+  padding: 0 3px;
+}
+.notice-center {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--taskbar) + 10px);
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(560px, calc(100vh - var(--taskbar) - 24px));
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  z-index: 45;
+  color: var(--text);
+}
+.notice-center-head, .notice-center-quick { padding: 12px; border-bottom: 1px solid var(--line); }
+.notice-center-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.notice-center-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.notice-center-list { list-style: none; margin: 0; padding: 0; }
+.notice-center-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  padding: 4px;
+}
+.notice-center-list li.is-unread { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.notice-center-item {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 8px;
+}
+.notice-center-item p { margin: 4px 0; font-size: 13px; }
+.notice-center-list > li > button:last-child { border: 0; background: transparent; color: var(--muted); width: 28px; }
+
+/* Yuki assistant */
+.yuki-bubble, .yuki-assistant, .yuki-assistant-pill {
+  position: fixed;
+  z-index: 46;
+  pointer-events: auto;
+}
+.yuki-bubble {
+  width: min(320px, calc(100vw - 24px));
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 12px;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.yuki-bubble-actions { display: flex; gap: 8px; margin-top: 10px; }
+.yuki-assistant-pill {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 14px;
+  box-shadow: var(--shadow);
+}
+.yuki-assistant {
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(520px, calc(100vh - 90px));
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  color: var(--text);
+  overflow: hidden;
+}
+.yuki-assistant-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.yuki-assistant-identity { display: flex; gap: 8px; align-items: center; }
+.yuki-assistant-identity p { margin: 0; font-size: 12px; }
+.yuki-assistant-controls { display: flex; gap: 4px; }
+.yuki-assistant-controls button { border: 0; background: transparent; color: var(--muted); width: 28px; height: 28px; }
+.yuki-assistant-thread { flex: 1; overflow: auto; padding: 12px; display: grid; gap: 8px; align-content: start; }
+.yuki-msg {
+  max-width: 90%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--navy-2);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.yuki-msg.is-user { justify-self: end; background: color-mix(in srgb, var(--accent) 28%, var(--surface)); }
+.yuki-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 10px;
+}
+.yuki-suggestions button {
+  border: 1px solid var(--line-strong);
+  background: var(--btn-bg);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.yuki-composer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+}
+.yuki-composer input {
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.os-shell[data-mode="mobile"] .widget-dock { right: 8px; bottom: 8px; }
+.os-shell[data-mode="mobile"] .yuki-assistant { left: 12px !important; right: 12px; width: auto; bottom: calc(var(--taskbar) + 12px) !important; }

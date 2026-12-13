@@ -10,6 +10,7 @@ import { PetRenderer, petPixelSize } from './PetRenderer';
 import type { PetParticle, PetPrefs, PetRuntime, YarnBall } from './petTypes';
 import { playPetSound, unlockPetAudio } from './petAudio';
 import { createWoolBall, tickWoolBall, WOOL_RADIUS } from './woolPhysics';
+import { emitYukiEventNotice, YukiAssistant } from './YukiAssistant';
 
 const PET_EVENT = 'aos-pet-prefs';
 const PURR_COOLDOWN_MS = 700;
@@ -34,6 +35,8 @@ export function DesktopPet() {
   const [yarn, setYarn] = useState<YarnBall | null>(null);
   const [menu, setPetMenu] = useState<{ x: number; y: number } | null>(null);
   const [hover, setHover] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [assistantMin, setAssistantMin] = useState(false);
   const [view, setView] = useState({ anim: 'idle' as PetRuntime['anim'], frame: 0, facing: 1 as 1 | -1, x: 72, y: 120 });
 
   const runtimeRef = useRef<PetRuntime | null>(null);
@@ -201,6 +204,7 @@ export function DesktopPet() {
       if (result.startedCatch || result.consumeBall) {
         if (result.startedCatch) {
           petTone(prefsRef.current.sound, 'yarn', settingsSoundRef.current);
+          emitYukiEventNotice('catch');
           setParticles((items) => {
             let next = pruneParticles(items);
             next = spawnParticle(next, 'heart', runtime.x + petW / 2, runtime.y + 8, 900);
@@ -223,6 +227,9 @@ export function DesktopPet() {
         if (zzzAcc > 900) {
           zzzAcc = 0;
           setParticles((items) => spawnParticle(pruneParticles(items), 'zzz', runtime.x + petW * 0.7, runtime.y + 4, 1200));
+        }
+        if (Math.floor(runtime.modeElapsed / 8000) !== Math.floor((runtime.modeElapsed - dt) / 8000)) {
+          emitYukiEventNotice('nap');
         }
       } else zzzAcc = 0;
 
@@ -331,16 +338,32 @@ export function DesktopPet() {
   );
 
   useEffect(() => {
-    const play = () => spawnPlayBall('drop');
+    const play = () => {
+      spawnPlayBall('drop');
+      emitYukiEventNotice('play');
+    };
+    const openAssistant = () => {
+      setAssistantMin(false);
+      setAssistantOpen(true);
+      if (!prefsRef.current.enabled) patchPrefs({ enabled: true });
+    };
     window.addEventListener('aos-pet-play', play);
-    return () => window.removeEventListener('aos-pet-play', play);
-  }, [spawnPlayBall]);
+    window.addEventListener('aos-yuki-assistant', openAssistant);
+    return () => {
+      window.removeEventListener('aos-pet-play', play);
+      window.removeEventListener('aos-yuki-assistant', openAssistant);
+    };
+  }, [patchPrefs, spawnPlayBall]);
 
   const onMenuAction = useCallback(
     (action: PetMenuAction) => {
       const runtime = runtimeRef.current;
       const layer = layerRef.current;
       if (!runtime || !layer) return;
+      if (action === 'ask') {
+        setAssistantMin(false);
+        setAssistantOpen(true);
+      }
       if (action === 'pet') pet();
       if (action === 'play') spawnPlayBall('drop');
       if (action === 'yarn') spawnPlayBall('throw');
@@ -423,7 +446,9 @@ export function DesktopPet() {
       if (runtime.mode === 'sleep') {
         forceMode(runtime, 'stretch', 1600);
         petTone(prefsRef.current.sound, 'wake', settingsSoundRef.current);
-      } else pet();
+      }
+      setAssistantMin(false);
+      setAssistantOpen(true);
     }
   };
 
@@ -501,7 +526,8 @@ export function DesktopPet() {
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      pet();
+      setAssistantMin(false);
+      setAssistantOpen(true);
     }
     if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
       event.preventDefault();
@@ -510,46 +536,64 @@ export function DesktopPet() {
     }
   };
 
-  if (!prefs.enabled) return null;
-
   const sizePx = petPixelSize(prefs.size);
   const yarnClass = ['pet-yarn', yarn?.dragging ? 'is-dragging' : ''].filter(Boolean).join(' ');
+  const assistantAnchor = prefs.enabled
+    ? { x: view.x, y: view.y }
+    : { x: 24, y: typeof window !== 'undefined' ? window.innerHeight - 120 : 400 };
 
   return (
     <div ref={layerRef} className={prefs.aboveWindows ? 'pet-layer is-above' : 'pet-layer'} data-pet="yuki">
-      <PetParticles items={particles} />
-      <button
-        type="button"
-        className="pet-hit"
-        style={{ width: sizePx, height: sizePx, transform: `translate(${view.x}px, ${view.y}px)` }}
-        aria-label={`${prefs.name}, desktop companion. Press Enter to pet. Use Play with Yuki in the taskbar, or right-click for more actions.`}
-        title={prefs.name}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onContextMenu={onContextMenu}
-        onKeyDown={onKeyDown}
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
-      >
-        <PetRenderer anim={view.anim} frame={view.frame} facing={view.facing} size={prefs.size} className="pet-sprite" />
-        {hover && <span className="pet-name">{prefs.name}</span>}
-      </button>
-      {/* Keep a single yarn DOM node so pointer capture survives held→free transitions. */}
-      {yarn && (
-        <span
-          className={yarnClass}
-          style={{ left: yarn.x, top: yarn.y }}
-          role="presentation"
-          aria-hidden
-          onPointerDown={onWoolPointerDown}
-          onPointerMove={onWoolPointerMove}
-          onPointerUp={onWoolPointerUp}
-          onPointerCancel={onWoolPointerUp}
-        />
+      {prefs.enabled && (
+        <>
+          <PetParticles items={particles} />
+          <button
+            type="button"
+            className="pet-hit"
+            style={{ width: sizePx, height: sizePx, transform: `translate(${view.x}px, ${view.y}px)` }}
+            aria-label={`${prefs.name}, portfolio assistant. Click to chat. Right-click for pet actions.`}
+            title={prefs.name}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onContextMenu={onContextMenu}
+            onKeyDown={onKeyDown}
+            onMouseEnter={() => setHover(true)}
+            onMouseLeave={() => setHover(false)}
+          >
+            <PetRenderer anim={view.anim} frame={view.frame} facing={view.facing} size={prefs.size} className="pet-sprite" />
+            {hover && <span className="pet-name">{prefs.name}</span>}
+          </button>
+          {yarn && (
+            <span
+              className={yarnClass}
+              style={{ left: yarn.x, top: yarn.y }}
+              role="presentation"
+              aria-hidden
+              onPointerDown={onWoolPointerDown}
+              onPointerMove={onWoolPointerMove}
+              onPointerUp={onWoolPointerUp}
+              onPointerCancel={onWoolPointerUp}
+            />
+          )}
+          {menu && <PetContextMenu x={menu.x} y={menu.y} onClose={() => setPetMenu(null)} onAction={onMenuAction} />}
+        </>
       )}
-      {menu && <PetContextMenu x={menu.x} y={menu.y} onClose={() => setPetMenu(null)} onAction={onMenuAction} />}
+      <YukiAssistant
+        open={assistantOpen}
+        minimized={assistantMin}
+        anchor={assistantAnchor}
+        onOpen={() => {
+          setAssistantMin(false);
+          setAssistantOpen(true);
+        }}
+        onClose={() => setAssistantOpen(false)}
+        onMinimize={() => {
+          setAssistantOpen(false);
+          setAssistantMin(true);
+        }}
+      />
     </div>
   );
 }

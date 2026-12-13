@@ -32,6 +32,9 @@ export const defaultSettings: Settings = {
   signalUnlocked: false,
   seenHint: false,
   companion: true,
+  screensaverSeconds: 60,
+  screensaverEnabled: true,
+  screensaverShowYuki: true,
 };
 
 const accents = {
@@ -88,6 +91,9 @@ export function normalizeSettings(input: Legacy | null | undefined): Settings {
   next.signalUnlocked = raw.signalUnlocked === true;
   next.seenHint = raw.seenHint === true;
   next.companion = raw.companion === true;
+  next.screensaverEnabled = raw.screensaverEnabled !== false;
+  next.screensaverShowYuki = raw.screensaverShowYuki !== false;
+  next.screensaverSeconds = clamp(raw.screensaverSeconds, 0, 600, defaultSettings.screensaverSeconds);
 
   const revision = typeof raw.layoutRevision === 'number' ? raw.layoutRevision : 0;
   if (revision < LAYOUT_REVISION) {

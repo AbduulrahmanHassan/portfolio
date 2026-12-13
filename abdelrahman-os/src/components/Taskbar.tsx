@@ -5,6 +5,7 @@ import { useOs } from '../os/OsContext';
 import { themes } from '../os/themes';
 import { cx } from '../utils/format';
 import { CoreMark, Glyph } from './Icons';
+import { NotificationCenter, NotificationTrayButton } from './NotificationCenter';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 export function Taskbar() {
@@ -22,6 +23,7 @@ export function Taskbar() {
     play,
     mode,
   } = useOs();
+  const [noticeOpen, setNoticeOpen] = useState(false);
   const pins = apps.filter((app) => app.pinned);
 
   return (
@@ -70,6 +72,20 @@ export function Taskbar() {
         <button
           type="button"
           className="task-sound task-play-yuki"
+          aria-label="Ask Yuki"
+          title="Ask Yuki"
+          onClick={() => {
+            play('click');
+            window.dispatchEvent(new Event('aos-pet-show'));
+            window.dispatchEvent(new Event('aos-yuki-assistant'));
+          }}
+        >
+          <i className="task-wool" aria-hidden />
+          {mode !== 'mobile' && <span>Ask Yuki</span>}
+        </button>
+        <button
+          type="button"
+          className="task-sound"
           aria-label="Play with Yuki"
           title="Play with Yuki"
           onClick={() => {
@@ -79,8 +95,14 @@ export function Taskbar() {
           }}
         >
           <i className="task-wool" aria-hidden />
-          {mode !== 'mobile' && <span>Play with Yuki</span>}
         </button>
+        <NotificationTrayButton
+          open={noticeOpen}
+          onOpenChange={(open) => {
+            setNoticeOpen(open);
+            if (open) setQuickOpen(false);
+          }}
+        />
         <ThemeSwitcher />
         <button
           type="button"
@@ -94,9 +116,16 @@ export function Taskbar() {
         >
           {settings.sound ? <Volume2 size={16} /> : <VolumeX size={16} />}
         </button>
-        <Clock open={quickOpen} onToggle={() => setQuickOpen(!quickOpen)} />
+        <Clock
+          open={quickOpen}
+          onToggle={() => {
+            setQuickOpen(!quickOpen);
+            setNoticeOpen(false);
+          }}
+        />
       </div>
       {quickOpen && <QuickSettings />}
+      <NotificationCenter open={noticeOpen} onOpenChange={setNoticeOpen} />
     </footer>
   );
 }
@@ -128,6 +157,23 @@ function QuickSettings() {
           aria-checked={settings.sound}
           className={cx('switch', settings.sound && 'is-on')}
           onClick={() => patchSettings({ sound: !settings.sound }, settings.sound ? 'Sound is off.' : 'Sound is on.')}
+        >
+          <i />
+        </button>
+      </div>
+      <div className="quick-row">
+        <span>Screensaver</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={settings.screensaverEnabled}
+          className={cx('switch', settings.screensaverEnabled && 'is-on')}
+          onClick={() =>
+            patchSettings(
+              { screensaverEnabled: !settings.screensaverEnabled },
+              settings.screensaverEnabled ? 'Screensaver off.' : 'Screensaver on.',
+            )
+          }
         >
           <i />
         </button>

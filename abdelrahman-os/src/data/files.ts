@@ -126,30 +126,6 @@ export function createArchive(): FsNode {
           ),
         ),
     ),
-    folder('art-folder', 'Digital Art', [
-      file(
-        'art-readme',
-        'read-me.txt',
-        'Showreel stills from project videos. External art lives on Behance.',
-        { type: 'app', appId: 'art' },
-        'Note',
-      ),
-      file('art-behance', 'Behance.url', socials.links.find((link) => link.id === 'behance')?.href ?? '', {
-        type: 'href',
-        href: socials.links.find((link) => link.id === 'behance')?.href ?? '',
-      }, 'Link'),
-      ...projects
-        .filter((project) => project.thumbnail)
-        .map((project) =>
-          file(
-            `still-${project.id}`,
-            `${project.showreelTitle ?? project.name}.still`,
-            `Showreel still for ${project.name}.`,
-            { type: 'project', projectId: project.id },
-            'Still',
-          ),
-        ),
-    ]),
     folder(
       'experience-folder',
       'Experience',

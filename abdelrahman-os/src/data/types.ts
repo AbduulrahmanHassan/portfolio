@@ -75,4 +75,8 @@ export type Settings = {
   signalUnlocked: boolean;
   seenHint: boolean;
   companion: boolean;
+  /** Screensaver inactivity threshold in seconds (0 = disabled). */
+  screensaverSeconds: number;
+  screensaverEnabled: boolean;
+  screensaverShowYuki: boolean;
 };

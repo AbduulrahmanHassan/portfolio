@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Boot } from './components/Boot';
 import { Desktop } from './components/Desktop';
 import { DesktopPet } from './components/DesktopPet';
+import { DesktopWidgets } from './components/DesktopWidgets';
 import { Notifications } from './components/Notifications';
+import { Screensaver } from './components/Screensaver';
 import { StartMenu } from './components/StartMenu';
 import { Taskbar } from './components/Taskbar';
 import { Wallpaper } from './components/Wallpaper';
@@ -27,12 +29,14 @@ function Shell() {
       <div className="os-desktop" id="os-desktop">
         <Wallpaper />
         <Desktop />
+        <DesktopWidgets />
         <DesktopPet />
         <WindowManager />
       </div>
       <Taskbar />
       <StartMenu />
       <Notifications />
+      <Screensaver />
       {!booted && <Boot onDone={() => setBooted(true)} />}
     </div>
   );

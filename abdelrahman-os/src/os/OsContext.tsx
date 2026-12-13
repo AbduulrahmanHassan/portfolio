@@ -14,6 +14,8 @@ import type { AppId, Settings } from '../data/types';
 import { useMediaMode, type LayoutMode } from '../hooks/useMediaMode';
 import { clampBox, desktopRect, maximizedBox, snappedBox, type Box } from './bounds';
 import { defaultSettings, applySettings, loadSettings, normalizeSettings, saveSettings } from './settings';
+import { pushNotification } from './notificationStore';
+import { recentAppLabel, recentProject } from './recentActivity';
 import { playSound, type SoundKind } from './sounds';
 import { deleteCustomWallpaper, loadCustomWallpaper, saveCustomWallpaper } from './wallpaperStore';
 
@@ -154,11 +156,42 @@ export function OsProvider({ children }: { children: ReactNode }) {
 
   const patchSettings = useCallback(
     (partial: Partial<Settings>, message?: string) => {
-      const next = normalizeSettings({ ...settingsRef.current, ...partial });
+      const prev = settingsRef.current;
+      const next = normalizeSettings({ ...prev, ...partial });
       settingsRef.current = next;
       saveSettings(next);
       setSettings(next);
       if (message) notify(message);
+      if (partial.theme && partial.theme !== prev.theme) {
+        pushNotification({
+          title: 'Theme updated',
+          message: message || `Theme changed.`,
+          category: 'system',
+          fingerprint: `theme-${partial.theme}`,
+          cooldownMs: 5000,
+        });
+      }
+      if (partial.sound != null && partial.sound !== prev.sound) {
+        pushNotification({
+          title: 'Sound',
+          message: partial.sound ? 'Sound enabled.' : 'Sound disabled.',
+          category: 'system',
+          fingerprint: `sound-${partial.sound}`,
+          cooldownMs: 5000,
+        });
+      }
+      if (
+        (partial.wallpaperId && partial.wallpaperId !== prev.wallpaperId) ||
+        (partial.wallpaperUseCustom != null && partial.wallpaperUseCustom !== prev.wallpaperUseCustom)
+      ) {
+        pushNotification({
+          title: 'Wallpaper updated',
+          message: 'Desktop wallpaper changed.',
+          category: 'system',
+          fingerprint: 'wallpaper-change',
+          cooldownMs: 8000,
+        });
+      }
     },
     [notify],
   );
@@ -237,14 +270,36 @@ export function OsProvider({ children }: { children: ReactNode }) {
 
   const closeWindow = useCallback(
     (id: string) => {
+      const win = windowsRef.current.find((item) => item.id === id);
       setWindows((items) => items.filter((item) => item.id !== id));
       play('close');
+      if (win) {
+        pushNotification({
+          title: 'Application closed',
+          message: `${win.title} was closed.`,
+          category: 'app',
+          appId: win.appId,
+          fingerprint: `close-${win.appId}-${win.projectId ?? ''}`,
+          cooldownMs: 20000,
+        });
+      }
     },
     [play],
   );
 
   const minimizeWindow = useCallback((id: string) => {
+    const win = windowsRef.current.find((item) => item.id === id);
     setWindows((items) => items.map((item) => (item.id === id ? { ...item, minimized: true } : item)));
+    if (win) {
+      pushNotification({
+        title: 'Application minimized',
+        message: `${win.title} was minimized.`,
+        category: 'app',
+        appId: win.appId,
+        fingerprint: `min-${win.appId}-${win.projectId ?? ''}`,
+        cooldownMs: 30000,
+      });
+    }
   }, []);
 
   const toggleMaximize = useCallback((id: string) => {
@@ -285,6 +340,11 @@ export function OsProvider({ children }: { children: ReactNode }) {
         return;
       }
       const meta = appById(appId);
+      if (meta) recentAppLabel(appId, meta.title);
+      if (projectId) {
+        const project = projectById(projectId);
+        if (project) recentProject(projectId, project.name);
+      }
       const bounds = desktopRect();
       const mobile = window.innerWidth < 760;
       const cascade = current.length % 6;
@@ -317,6 +377,15 @@ export function OsProvider({ children }: { children: ReactNode }) {
       };
       setWindows((items) => [...items, win]);
       play('open');
+      pushNotification({
+        title: projectId ? 'Project opened' : 'Application opened',
+        message: `${win.title} is open.`,
+        category: projectId ? 'portfolio' : 'app',
+        appId,
+        projectId,
+        fingerprint: `open-${appId}-${projectId ?? ''}`,
+        cooldownMs: 15000,
+      });
     },
     [focusWindow, play],
   );
@@ -385,7 +454,12 @@ export function OsProvider({ children }: { children: ReactNode }) {
     const onPointer = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
       if (!target) return;
-      if (target.closest('.start-menu, .task-start, .task-search, .quick-panel, .task-clock, .desk-menu, .task-sound')) return;
+      if (
+        target.closest(
+          '.start-menu, .task-start, .task-search, .quick-panel, .task-clock, .desk-menu, .task-sound, .notice-center, .task-bell, .yuki-assistant, .widget-picker',
+        )
+      )
+        return;
       setStartOpenState(false);
       setQuickOpenState(false);
       setMenu(null);
