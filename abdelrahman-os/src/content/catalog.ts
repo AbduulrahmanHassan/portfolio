@@ -98,6 +98,12 @@ export function projectsIn(...ids: CategoryId[]): Project[] {
   return projects.filter((project) => ids.some((id) => project.categories.includes(id)));
 }
 
+/** Pick a random catalog project — used by featured widgets and Yuki. */
+export function pickRandomProject(list: Project[] = projects): Project | undefined {
+  if (!list.length) return undefined;
+  return list[Math.floor(Math.random() * list.length)];
+}
+
 export const timeline: TimelineItem[] = [
   ...experience.map((item) => ({ ...item, kind: 'Work' as const })),
   ...education.map((item) => ({ ...item, kind: 'Education' as const })),

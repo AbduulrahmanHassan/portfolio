@@ -151,7 +151,32 @@
 .xr-readout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
 .xr-readout div { border-top: 1px solid var(--line); padding-top: 8px; }
 
-.game { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 22px; }
+.game { display: grid; gap: 18px; }
+.game-library-head h3 { margin: 0 0 6px; font-size: clamp(24px, 3vw, 34px); }
+.game-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.game-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.game-card img,
+.game-card-fallback {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: #0d1428;
+}
+.game-card-body { padding: 12px 14px 14px; display: grid; gap: 8px; }
+.game-card-body h4 { margin: 0; font-size: 18px; }
+.game-card-body p { margin: 0; }
 .game-poster {
   background:
     linear-gradient(160deg, rgba(139, 108, 255, 0.16), transparent 42%),

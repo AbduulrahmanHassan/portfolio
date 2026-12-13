@@ -1,4 +1,4 @@
-import { certificates, profile, projectById, timeline } from '../content/catalog';
+import { certificates, experience, profile, projectById } from '../content/catalog';
 import { useOs } from '../os/OsContext';
 
 export default function Experience() {
@@ -13,11 +13,11 @@ export default function Experience() {
         </p>
       </header>
       <ol className="exp-timeline">
-        {timeline.map((item) => (
+        {experience.map((item) => (
           <li key={item.id}>
             <span>{item.period}</span>
             <article>
-              <p className="kicker">{item.kind}</p>
+              <p className="kicker">Experience</p>
               <h3>{item.title}</h3>
               <p>
                 {item.organization} · {item.place}

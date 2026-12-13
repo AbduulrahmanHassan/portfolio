@@ -8,6 +8,8 @@ let lastPurrAt = 0;
 
 const PURR_CLIP = '/assets/pets/cat/purr.mp3';
 const PURR_CLIP_FALLBACKS = ['/assets/pets/cat/purr.wav', '/assets/pets/cat/purr.ogg'];
+/** Keep Yuki’s voice at half volume relative to the source clip / synth. */
+const YUKI_VOLUME = 0.5;
 
 function getCtx(): AudioContext | null {
   const Ctx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -32,7 +34,7 @@ function tryLoadClip(src: string): Promise<HTMLAudioElement | null> {
   return new Promise((resolve) => {
     const audio = new Audio();
     audio.preload = 'auto';
-    audio.volume = 0.9;
+    audio.volume = YUKI_VOLUME;
     let settled = false;
     const finish = (ok: boolean) => {
       if (settled) return;
@@ -89,14 +91,14 @@ function synthTone(kind: 'pet' | 'yarn' | 'wake' | 'purr') {
   if (kind === 'purr' || kind === 'pet') {
     const master = ctx.createGain();
     master.gain.setValueAtTime(0.0001, now);
-    master.gain.exponentialRampToValueAtTime(0.22, now + 0.05);
+    master.gain.exponentialRampToValueAtTime(0.11, now + 0.05);
     master.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
     master.connect(ctx.destination);
     for (const [freq, type, delay, vol] of [
-      [95, 'sawtooth', 0, 0.05],
-      [140, 'triangle', 0.02, 0.07],
-      [70, 'sine', 0.04, 0.08],
-      [190, 'sine', 0.08, 0.04],
+      [95, 'sawtooth', 0, 0.025],
+      [140, 'triangle', 0.02, 0.035],
+      [70, 'sine', 0.04, 0.04],
+      [190, 'sine', 0.08, 0.02],
     ] as const) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -131,7 +133,7 @@ function synthTone(kind: 'pet' | 'yarn' | 'wake' | 'purr') {
     osc.frequency.exponentialRampToValueAtTime(680, now + 0.1);
   }
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.04, now + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
   osc.connect(gain);
   gain.connect(ctx.destination);
@@ -155,6 +157,7 @@ export function playPetSound(
         try {
           clip.pause();
           clip.currentTime = 0;
+          clip.volume = YUKI_VOLUME;
           await clip.play();
           return;
         } catch {

@@ -43,7 +43,6 @@ export type AppId =
   | 'contact'
   | 'terminal'
   | 'settings'
-  | 'recycle'
   | 'project'
   | 'yuki';
 

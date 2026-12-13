@@ -1,4 +1,5 @@
-import { projects } from '../../content/catalog';
+import { useState } from 'react';
+import { pickRandomProject } from '../../content/catalog';
 import type { AppId } from '../../data/types';
 
 type Props = {
@@ -6,7 +7,7 @@ type Props = {
 };
 
 export function FeaturedWidget({ openApp }: Props) {
-  const featured = projects.find((project) => project.featured) ?? projects[0];
+  const [featured] = useState(() => pickRandomProject());
   if (!featured) return <p className="muted">No featured project yet.</p>;
 
   return (
