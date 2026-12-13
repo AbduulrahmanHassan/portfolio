@@ -56,7 +56,10 @@ export function validateContent(): void {
 
   for (const certificate of certificates) {
     if (!certificate.id || !certificate.name) fail('a certificate is missing an id or name.');
-    checkAssetPath(`certificate "${certificate.name}"`, 'file', certificate.file, 'image');
+    checkAssetPath(`certificate "${certificate.name}"`, 'file', certificate.file, 'file');
+    if (certificate.file && !certificate.file.toLowerCase().endsWith('.pdf') && !IMAGE_EXT.test(certificate.file)) {
+      fail(`certificate "${certificate.name}" file must be a .pdf or image. Received "${certificate.file}".`);
+    }
   }
 
   for (const entry of projectEntries) {
