@@ -1,4 +1,5 @@
-import { categories, projects } from '../../content/catalog';
+import { useState } from 'react';
+import { categories, pickRandomProject, projects } from '../../content/catalog';
 import type { AppId } from '../../data/types';
 
 type Props = {
@@ -6,7 +7,7 @@ type Props = {
 };
 
 export function PortfolioOverviewWidget({ openApp }: Props) {
-  const featured = projects.find((project) => project.featured) ?? projects[0];
+  const [spotlight] = useState(() => pickRandomProject());
   const categoryLabels = categories.filter((item) => item.id !== 'all').map((item) => item.label);
 
   return (
@@ -16,11 +17,16 @@ export function PortfolioOverviewWidget({ openApp }: Props) {
       </p>
       <p className="muted">{categoryLabels.join(' · ')}</p>
       <p>
-        Featured: <strong>{featured?.name ?? '—'}</strong>
+        Spotlight: <strong>{spotlight?.name ?? '—'}</strong>
       </p>
-      {featured && (
-        <button type="button" className="text-btn" data-widget-action onClick={() => openApp('project', featured.id)}>
-          Open featured
+      {spotlight && (
+        <button
+          type="button"
+          className="text-btn"
+          data-widget-action
+          onClick={() => openApp('project', pickRandomProject()?.id ?? spotlight.id)}
+        >
+          Open a random project
         </button>
       )}
     </div>

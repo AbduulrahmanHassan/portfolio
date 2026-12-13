@@ -7,10 +7,10 @@ export type {
   AssistantSuggestion as YukiSuggestion,
 } from '../applications/YukiAssistant/assistantTypes';
 
-import { categories, projectById, projects } from '../content/catalog';
+import { categories, pickRandomProject, projectById, projects } from '../content/catalog';
 
 export function getFeaturedProject() {
-  return projects.find((project) => project.featured) ?? projects[0];
+  return pickRandomProject() ?? projects[0];
 }
 
 export function portfolioActivityStats() {

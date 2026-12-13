@@ -169,7 +169,7 @@ export const projectEntries: ProjectEntry[] = [
     id: 'subject-null',
     slug: 'subject-null',
     name: 'SUBJECT NULL',
-    categories: ['game', 'xr'],
+    categories: ['game'],
     period: 'February 2026',
     status: 'Short title',
     quote: 'You are not escaping a facility; you are finding a way to let go.',
@@ -211,7 +211,7 @@ export const projectEntries: ProjectEntry[] = [
     slug: 'hazard-factory',
     name: 'HazardFactory',
     showreelTitle: 'HazardFactory',
-    categories: ['showreel'],
+    categories: ['xr', 'simulation', 'showreel'],
     clients: [...selectedClients],
     summary:
       'A workplace-hazard training experience used in employee safety programs, presented here with showreel footage.',
@@ -219,6 +219,8 @@ export const projectEntries: ProjectEntry[] = [
       'HazardFactory is a workplace-hazard themed training experience developed for employee safety programs.',
       'Showreel footage is presented here alongside related VR safety-training work.',
     ],
+    role: 'Developed workplace-hazard training scenarios and interaction flow for employee safety programs.',
+    technologies: ['Unity', 'C#'],
     outcomes: ['Used in employee safety-training programs for selected partner organizations.'],
     videos: [
       {
@@ -237,7 +239,7 @@ export const projectEntries: ProjectEntry[] = [
     slug: 'grand-theft-khashab',
     name: 'Grand Theft Khashab',
     showreelTitle: 'Dumyat VR',
-    categories: ['game', 'xr'],
+    categories: ['game'],
     summary:
       'An immersive VR experience inspired by Damietta, Egypt — carpentry, fishing, shipbuilding, and AI conversations that bring local culture to life.',
     description: [

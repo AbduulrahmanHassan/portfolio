@@ -1,4 +1,4 @@
-import { projects } from '../../content/catalog';
+import { pickRandomProject, projects } from '../../content/catalog';
 import { searchPortfolio } from '../../os/search';
 import { noAction, openAppAction, openProjectAction } from './assistantActions';
 import type { AssistantReply } from './assistantTypes';
@@ -9,10 +9,6 @@ const HELP = /\b(help|what can you do|assist)\b/i;
 
 function normalize(text: string) {
   return text.toLowerCase().replace(/[’']/g, "'").trim();
-}
-
-function featuredProject() {
-  return projects.find((project) => project.featured) ?? projects[0];
 }
 
 function projectHits(query: string) {
@@ -59,25 +55,31 @@ export function answerYuki(input: string): AssistantReply {
   if (/\b(art|artwork|gallery|behance|illustration)\b/.test(text)) {
     return { text: "Let's look at the artwork!", action: openAppAction('art') };
   }
-  if (/\b(xr|vr|ar|simulation|laboratory|lab)\b/.test(text) && !/\bgame\b/.test(text)) {
+
+  // VR / XR training simulations only — not jam games.
+  if (/\b(vr training|training project|training simulation|simulations?)\b/.test(text)) {
+    return { text: 'Here are the VR training simulations.', action: openAppAction('xr') };
+  }
+  if (/\b(xr|vr|ar|laboratory|lab)\b/.test(text) && !/\bgame\b/.test(text)) {
     return { text: 'Here are the XR experiences!', action: openAppAction('xr') };
   }
-  if (/\b(game|games|gameplay|subject null|game development)\b/.test(text)) {
-    return { text: "Let's see Abdelrahman's games!", action: openAppAction('games') };
+
+  // Games library — Game Studio lists jam/game titles; it does not open a single hero project.
+  if (/\b(game|games|gameplay|game development|game jam)\b/.test(text)) {
+    return { text: "Let's browse the game projects!", action: openAppAction('games') };
   }
-  if (/\b(featured|best work|highlight)\b/.test(text)) {
-    const featured = featuredProject();
-    if (featured) {
+
+  if (/\b(featured|best work|highlight|spotlight)\b/.test(text)) {
+    const pick = pickRandomProject();
+    if (pick) {
       return {
-        text: 'Of course! Let me show you the featured project.',
-        action: openProjectAction(featured.id),
+        text: `Here's a spotlight pick: ${pick.name}.`,
+        action: openProjectAction(pick.id),
       };
     }
     return { text: "Let's explore Abdelrahman's projects!", action: openAppAction('projects') };
   }
-  if (/\b(vr training|training project)\b/.test(text)) {
-    return { text: 'Here are the VR training simulations.', action: openAppAction('xr') };
-  }
+
   if (/\b(project|projects|portfolio|work|latest)\b/.test(text) && !/\b(firefighting|vehicle|inspection)\b/.test(text)) {
     return { text: "Let's explore Abdelrahman's projects!", action: openAppAction('projects') };
   }
@@ -98,7 +100,6 @@ export function answerYuki(input: string): AssistantReply {
     };
   }
 
-  // Direct catalog name fallback for short project titles.
   const direct = projects.find((project) => {
     const name = normalize(project.name);
     return text.includes(name) || (cleaned.length > 3 && name.includes(cleaned));

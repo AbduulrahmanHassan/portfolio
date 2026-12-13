@@ -6,9 +6,8 @@ export default function GameStudio() {
   const games = [...projectsIn('game'), ...projectsIn('2d')].filter(
     (project, index, list) => list.findIndex((item) => item.id === project.id) === index,
   );
-  const twod = games.filter((project) => project.categories.includes('2d'));
-  const game = games.find((item) => item.featured) ?? games.find((item) => !item.categories.includes('2d')) ?? games[0];
-  if (!game) {
+
+  if (!games.length) {
     return (
       <div className="game app-scroll">
         <p>Game projects will appear here when they are added.</p>
@@ -17,64 +16,29 @@ export default function GameStudio() {
   }
 
   return (
-    <div className="game app-scroll">
-      <article className="game-poster">
-        <p className="kicker">{[game.status, game.period].filter(Boolean).join(' · ') || 'Game'}</p>
-        <h3>{game.name}</h3>
-        {game.quote && <p className="game-quote">{game.quote}</p>}
-        <p>{game.summary}</p>
-        {game.features.length > 0 && (
-          <div className="game-modes">
-            {game.features.map((mode) => (
-              <div key={mode}>
-                <strong>{mode.replace(/ vision state$/i, '')}</strong>
-              </div>
-            ))}
-          </div>
-        )}
-        {game.role && <p className="muted">{game.role}</p>}
-        <button type="button" className="text-btn" onClick={() => openApp('project', game.id)}>
-          Open project
-        </button>
-      </article>
-      <aside className="game-side">
-        {game.technologies.length > 0 && (
-          <>
-            <h3>Tools</h3>
-            <ul className="chips">
-              {game.technologies.map((tech) => (
-                <li key={tech}>{tech}</li>
-              ))}
-            </ul>
-          </>
-        )}
-        {twod.length > 0 && (
-          <>
-            <h3>2D games</h3>
-            <div className="link-row">
-              {twod.map((item) => (
-                <button key={item.id} type="button" onClick={() => openApp('project', item.id)}>
-                  {item.name}
-                </button>
-              ))}
+    <div className="game app-scroll game-library">
+      <header className="game-library-head">
+        <p className="kicker">Library</p>
+        <h3>Game projects</h3>
+        <p className="muted">Jam titles and gameplay work from Abdelrahman’s portfolio.</p>
+      </header>
+      <div className="game-library-grid">
+        {games.map((game) => (
+          <article key={game.id} className="game-card">
+            {game.thumbnail ? <img src={game.thumbnail} alt="" /> : <div className="game-card-fallback" aria-hidden />}
+            <div className="game-card-body">
+              <p className="kicker">
+                {[game.categories.includes('2d') ? '2D' : 'Game', game.period, game.status].filter(Boolean).join(' · ')}
+              </p>
+              <h4>{game.name}</h4>
+              <p>{game.summary}</p>
+              <button type="button" className="text-btn" onClick={() => openApp('project', game.id)}>
+                Open project
+              </button>
             </div>
-          </>
-        )}
-        {games.filter((item) => item.id !== game.id && !item.categories.includes('2d')).length > 0 && (
-          <>
-            <h3>Other games</h3>
-            <div className="link-row">
-              {games
-                .filter((item) => item.id !== game.id && !item.categories.includes('2d'))
-                .map((item) => (
-                  <button key={item.id} type="button" onClick={() => openApp('project', item.id)}>
-                    {item.name}
-                  </button>
-                ))}
-            </div>
-          </>
-        )}
-      </aside>
+          </article>
+        ))}
+      </div>
     </div>
   );
 }

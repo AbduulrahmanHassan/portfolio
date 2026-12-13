@@ -1,7 +1,6 @@
 import type { AppId } from './types';
 import { apps } from './apps';
-import { certificates, profile, projects, resume, socials, timeline } from '../content/catalog';
-import { recycleNotes } from './notes';
+import { certificates, education, experience, profile, projects, resume, socials } from '../content/catalog';
 import { skillGroups, skillsIn } from './skills';
 
 export type FileAction =
@@ -65,11 +64,10 @@ export function createArchive(): FsNode {
       file(
         'education',
         'education.txt',
-        timeline
-          .filter((item) => item.kind === 'Education')
+        education
           .map((item) => `${item.title}\n${item.organization}\n${item.period} · ${item.place}\n${item.summary}`)
           .join('\n\n'),
-        { type: 'app', appId: 'experience' },
+        { type: 'app', appId: 'about' },
         'Education',
       ),
       file(
@@ -85,14 +83,14 @@ export function createArchive(): FsNode {
       'games-folder',
       'Game Development',
       projects
-        .filter((project) => project.categories.includes('game') || project.categories.includes('2d') || /gameplay/i.test(project.summary))
+        .filter((project) => project.categories.includes('game') || project.categories.includes('2d'))
         .map((project) =>
           file(
             `game-${project.id}`,
             `${project.name}.record`,
             project.summary,
             { type: 'project', projectId: project.id },
-            project.categories.includes('2d') ? '2D' : project.categories.includes('game') ? 'Game' : 'Related',
+            project.categories.includes('2d') ? '2D' : 'Game',
           ),
         ),
     ),
@@ -129,7 +127,7 @@ export function createArchive(): FsNode {
     folder(
       'experience-folder',
       'Experience',
-      timeline.map((item) => {
+      experience.map((item) => {
         const points = (item.points ?? []).map((point) => `• ${point}`).join('\n');
         const orgs =
           (item.organizations ?? []).length > 0
@@ -140,7 +138,7 @@ export function createArchive(): FsNode {
           `${item.organization}.record`,
           `${item.title}\n${item.period} · ${item.place}\n\n${item.summary}${points ? `\n\n${points}` : ''}${orgs}`,
           { type: 'app', appId: 'experience' },
-          item.kind,
+          'Experience',
         );
       }),
     ),
@@ -191,19 +189,6 @@ export function createArchive(): FsNode {
       file('whatsapp', 'WhatsApp.url', socials.whatsapp.href, { type: 'href', href: socials.whatsapp.href }, 'WhatsApp'),
       ...socials.links.map((link) => file(`link-${link.id}`, `${link.label}.url`, link.href, { type: 'href', href: link.href }, 'Link')),
     ]),
-    folder(
-      'recycle-folder',
-      'Recycle Bin',
-      recycleNotes.map((note) =>
-        file(
-          note.id,
-          note.name,
-          note.body,
-          note.action === 'wallpaper' ? { type: 'wallpaper' } : undefined,
-          'Note',
-        ),
-      ),
-    ),
   ]);
 }
 

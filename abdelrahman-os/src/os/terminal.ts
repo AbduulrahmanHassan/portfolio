@@ -41,8 +41,6 @@ const aliases: Record<string, AppId> = {
   terminal: 'terminal',
   settings: 'settings',
   computer: 'computer',
-  recycle: 'recycle',
-  bin: 'recycle',
 };
 
 function out(text: string): TermLine {
