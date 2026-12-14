@@ -389,9 +389,9 @@ export const projectEntries: ProjectEntry[] = [
     ],
     role:
       'Worked with sensor hardware and developed an interactive projected experience using TouchDesigner and projection mapping.',
-    technologies: ['TouchDesigner', 'LiDAR / Radar Sensor', 'Projection Mapping'],
+    technologies: ['Unity', 'TouchDesigner', 'LiDAR / Radar Sensor', 'Projection Mapping'],
     development: [
-      'Prototype development with radar/LiDAR sensing and projected interaction in TouchDesigner.',
+      'Prototype development with radar/LiDAR sensing and projected interaction using Unity and TouchDesigner.',
       'Abstract cover art below is an original technical illustration — not a photograph of the installation.',
     ],
     illustration: 'radar-scan',
