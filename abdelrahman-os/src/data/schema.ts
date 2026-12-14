@@ -1,4 +1,7 @@
-export type CategoryId = 'xr' | 'simulation' | 'game' | '2d' | 'showreel';
+export type CategoryId = 'xr' | 'simulation' | 'game' | '2d' | 'showreel' | 'interactive';
+
+/** Abstract vector cover used when a project has no photo/video assets. */
+export type ProjectIllustrationId = 'radar-scan';
 
 export type ProjectLink = { label: string; href: string };
 
@@ -51,6 +54,8 @@ export type ProjectEntry = {
   featured?: boolean;
   thumbnail?: string;
   cover?: string;
+  /** Original vector illustration when no real project photos/videos exist. */
+  illustration?: ProjectIllustrationId;
   screenshots?: ProjectScreenshot[];
   videos?: ProjectVideoInput[];
   links?: ProjectLink[];
@@ -104,6 +109,7 @@ export type Project = {
   featured: boolean;
   thumbnail?: string;
   cover?: string;
+  illustration?: ProjectIllustrationId;
   screenshots: ProjectScreenshot[];
   video?: ProjectVideo;
   links: ProjectLink[];

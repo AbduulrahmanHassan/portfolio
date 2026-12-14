@@ -372,4 +372,34 @@ export const projectEntries: ProjectEntry[] = [
     ],
     links: [{ label: 'Play on itch.io', href: 'https://sohilalaasar.itch.io/loadnexplode' }],
   },
+  {
+    id: 'radar-projection',
+    slug: 'radar-interactive-projection',
+    name: 'Radar-Based Interactive Projection',
+    categories: ['interactive'],
+    featured: false,
+    status: 'Prototype — Not Completed',
+    clients: ['Zee Squad'],
+    summary:
+      'Unfinished radar/LiDAR interactive projection prototype for Zee Squad (United Arab Emirates), built with TouchDesigner and projection mapping.',
+    description: [
+      'Worked on a radar/LiDAR-based interactive projection experience for Zee Squad in the United Arab Emirates.',
+      'The project involved working with sensor hardware and developing an interactive projected experience using TouchDesigner and projection mapping.',
+      'This record describes an unfinished development prototype. It was not completed as a delivered installation, and no project photographs or footage are available here.',
+    ],
+    role:
+      'Worked with sensor hardware and developed an interactive projected experience using TouchDesigner and projection mapping.',
+    technologies: ['TouchDesigner', 'LiDAR / Radar Sensor', 'Projection Mapping'],
+    development: [
+      'Prototype development with radar/LiDAR sensing and projected interaction in TouchDesigner.',
+      'Abstract cover art below is an original technical illustration — not a photograph of the installation.',
+    ],
+    illustration: 'radar-scan',
+    links: [
+      {
+        label: 'Hardware Installation Reference',
+        href: 'https://www.klmultimedia.com/Radar-installation-video.html',
+      },
+    ],
+  },
 ];
