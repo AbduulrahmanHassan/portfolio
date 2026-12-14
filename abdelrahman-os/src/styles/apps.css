@@ -94,6 +94,38 @@
 }
 .detail-poster { padding: 36px 24px; margin-bottom: 16px; }
 .detail-poster h3 { font-size: 40px; letter-spacing: 0.12em; margin: 0 0 8px; }
+.detail-illustration {
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #070b16;
+}
+.radar-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #070b16;
+  overflow: hidden;
+}
+.radar-cover.is-compact { aspect-ratio: 16 / 10; }
+.radar-cover-svg { display: block; width: 100%; height: 100%; }
+.radar-sweep { transform-origin: 0 0; animation: radar-sweep 4.8s linear infinite; }
+.radar-blip { animation: radar-blip 2.4s ease-in-out infinite; }
+@keyframes radar-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes radar-blip {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+.force-reduce .radar-sweep,
+.force-reduce .radar-blip { animation: none; }
+.proj-still .radar-cover,
+.widget-featured .radar-cover { height: 100%; }
+.proj-still .radar-cover-svg,
+.widget-featured .radar-cover-svg { object-fit: cover; }
 .media-stage iframe, .media-stage video, .media-poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .media-stage video { object-fit: contain; background: #070b16; }
 .media-stage iframe { background: #070b16; opacity: 0; }

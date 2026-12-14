@@ -20,6 +20,8 @@ export function categoryLabel(id: string): string {
       return '2D';
     case 'showreel':
       return 'Showreel';
+    case 'interactive':
+      return 'Interactive';
     default:
       return id;
   }

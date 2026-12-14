@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ProjectStill } from '../projectCovers/ProjectStill';
 import { pickRandomProject } from '../../content/catalog';
 import type { AppId } from '../../data/types';
 
@@ -12,7 +13,7 @@ export function FeaturedWidget({ openApp }: Props) {
 
   return (
     <div className="widget-featured">
-      {featured.thumbnail && <img src={featured.thumbnail} alt="" />}
+      {(featured.thumbnail || featured.illustration) && <ProjectStill project={featured} compact />}
       <strong>{featured.name}</strong>
       <p>{featured.summary}</p>
       <button type="button" className="text-btn" data-widget-action onClick={() => openApp('project', featured.id)}>

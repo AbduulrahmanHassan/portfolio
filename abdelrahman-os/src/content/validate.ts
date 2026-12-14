@@ -6,7 +6,7 @@ import { certificates } from '../data/certificates';
 import { resume } from '../data/resume';
 import { profile } from '../data/profile';
 
-const CATEGORIES = new Set<CategoryId>(['xr', 'simulation', 'game', '2d', 'showreel']);
+const CATEGORIES = new Set<CategoryId>(['xr', 'simulation', 'game', '2d', 'showreel', 'interactive']);
 const IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
 const VIDEO_EXT = /\.(mp4|webm)$/i;
 const LINK_OK = /^(https?:\/\/|mailto:|tel:)/i;
@@ -78,7 +78,9 @@ export function validateContent(): void {
     const categories = [...(entry.categories ?? []), ...(entry.category ? [entry.category] : [])];
     for (const category of categories) {
       if (!CATEGORIES.has(category)) {
-        fail(`project "${entry.name}" has unknown category "${category}". Use xr, simulation, game, 2d, or showreel.`);
+        fail(
+          `project "${entry.name}" has unknown category "${category}". Use xr, simulation, game, 2d, showreel, or interactive.`,
+        );
       }
     }
 

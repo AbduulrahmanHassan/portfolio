@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ProjectStill } from '../components/projectCovers/ProjectStill';
 import { categories, projects } from '../content/catalog';
 import type { CategoryId } from '../data/types';
 import { useOs } from '../os/OsContext';
@@ -41,7 +42,7 @@ export default function Projects() {
         {featured && (
           <button type="button" className="proj-feature" onClick={() => openApp('project', featured.id)}>
             <div className="proj-still">
-              {featured.thumbnail ? <img src={featured.thumbnail} alt="" /> : <span>{featured.name}</span>}
+              <ProjectStill project={featured} />
             </div>
             <div>
               <p className="kicker">{featured.categories.map(categoryLabel).join(' · ')}</p>
@@ -69,7 +70,7 @@ export default function Projects() {
           {rest.map((project) => (
             <button key={project.id} type="button" className="proj-row" onClick={() => openApp('project', project.id)}>
               <div className="proj-still sm">
-                {project.thumbnail ? <img src={project.thumbnail} alt="" /> : <span>{project.name}</span>}
+                <ProjectStill project={project} compact />
               </div>
               <div>
                 <strong>{project.name}</strong>

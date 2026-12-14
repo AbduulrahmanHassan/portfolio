@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Lightbox, type GalleryImage } from '../components/Lightbox';
 import { MediaStage } from '../components/MediaStage';
+import { ProjectStill } from '../components/projectCovers/ProjectStill';
 import { projectById, timeline } from '../content/catalog';
 import type { Project } from '../data/types';
 import { useOs, useWindowScope } from '../os/OsContext';
@@ -39,6 +40,10 @@ export default function ProjectDetail() {
       <div className="detail-top">
         {project.video ? (
           <MediaStage project={project} />
+        ) : project.illustration ? (
+          <div className="detail-illustration">
+            <ProjectStill project={project} />
+          </div>
         ) : (
           <div className="detail-poster">
             <p className="kicker">Project overview</p>

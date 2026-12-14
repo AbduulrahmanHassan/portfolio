@@ -45,9 +45,11 @@ export function createArchive(): FsNode {
         ? '2D'
         : project.categories.includes('game')
           ? 'Game'
-          : project.categories.includes('simulation')
-            ? 'Simulation'
-            : 'Showreel',
+          : project.categories.includes('interactive')
+            ? 'Interactive'
+            : project.categories.includes('simulation')
+              ? 'Simulation'
+              : 'Showreel',
     ),
   );
 
