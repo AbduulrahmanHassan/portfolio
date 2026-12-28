@@ -62,6 +62,43 @@ export const projectEntries: ProjectEntry[] = [
     links: [{ label: 'Watch on Vimeo', href: 'https://vimeo.com/1227961050/b440cd221d' }],
   },
   {
+    id: 'dvi',
+    slug: 'dvi',
+    name: 'Daily Vehicle Inspection (DVI)',
+    categories: ['xr', 'simulation'],
+    summary: 'A VR training simulation where drivers inspect a Toyota Hilux at a desert worksite and report faults before a shift.',
+    description: [
+      'Drivers start beside a parked pickup with a 17-point checklist. They walk around the vehicle, look under the hood and take the driver’s seat to check the controls.',
+      'Each question asks the trainee to decide whether a fault is present. For example, they can examine the tires for damage or check the headlights for cracks. Immediate feedback explains the answer before they move on.',
+    ],
+    technologies: ['Unity', 'C#', 'VR'],
+    features: [
+      'Arabic and English interface options',
+      'Exterior, engine bay and cabin inspections',
+      'A virtual checklist with progress tracking and feedback after each answer',
+    ],
+    thumbnail: '/assets/projects/dvi-cover.jpg',
+    cover: '/assets/projects/dvi-cover.jpg',
+    screenshots: [
+      { src: '/assets/projects/dvi-03.jpg', caption: 'The inspection bay and the view from the driver’s seat.' },
+      { src: '/assets/projects/dvi-01.jpg', caption: 'Arabic checklist prompts, feedback and inspection results.' },
+      { src: '/assets/projects/dvi-02.jpg', caption: 'Front lights, steering wheel and engine bay inspection points.' },
+      { src: '/assets/projects/dvi-04.jpg', caption: 'Dashboard, mirrors and cabin controls.' },
+      { src: '/assets/projects/dvi-05.jpg', caption: 'English and Arabic settings alongside the rear inspection view.' },
+      { src: '/assets/projects/dvi-06.jpg', caption: 'The covered inspection area at the desert worksite.' },
+      { src: '/assets/projects/dvi-07.jpg', caption: 'Eyewash and first aid stations near the vehicle bay.' },
+    ],
+    videos: [
+      {
+        type: 'file',
+        src: '/assets/projects/dvi-walkthrough.mp4',
+        poster: '/assets/projects/dvi-cover.jpg',
+        duration: 422,
+        aspect: 848 / 478,
+      },
+    ],
+  },
+  {
     id: 'driving',
     slug: 'vr-driving',
     name: 'VR Driving Simulation',
