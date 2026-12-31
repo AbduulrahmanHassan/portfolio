@@ -101,7 +101,9 @@ export function projectsIn(...ids: CategoryId[]): Project[] {
 }
 
 /** Pick a random catalog project — used by featured widgets and Yuki. */
-export function pickRandomProject(list: Project[] = projects): Project | undefined {
+const featuredProjects = projects.filter(project => project.featured);
+
+export function pickRandomProject(list: Project[] = featuredProjects): Project | undefined {
   if (!list.length) return undefined;
   return list[Math.floor(Math.random() * list.length)];
 }
